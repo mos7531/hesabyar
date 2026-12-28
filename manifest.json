@@ -1,29 +1,14 @@
-json
 {
-  "name": "حسابیار",
-  "short_name": "حسابیار",
-  "description": "مدیریت مالی، حضور و حقوق",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#1e3a8a",
-  "theme_color": "#1e3a8a",
-  "lang": "fa",
+  "background_color": "#ffffff",
   "dir": "rtl",
-  "categories": ["business", "finance", "productivity"],
-  "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+  "display": "standalone",
+  "name": "حسابیار",
+  "orientation": "any",
+  "scope": "/https://mos7531.github.io/hesabyar/",
+  "short_name": "حسابیار",
+  "start_url": "/https://mos7531.github.io/hesabyar/",
+  "theme_color": "#1e3a8a",
+  "id": "Hesabyar",
+  "description": "مدیریت مالی و حقوق و کارکرد کارمندان",
+  "lang": "fa"
 }
