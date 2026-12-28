@@ -1,0 +1,2422 @@
+html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>حسابیار - نسخه نهایی</title>
+<script src="chart.min.js"></script>
+<script src="jspdf.min.js"></script>
+<script src="html2canvas.min.js"></script>
+<style>
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --surface-2: #fafbfc; --border: #e5e7eb; --border-2: #ccc;
+  --text: #222; --text-muted: #666; --text-light: #999;
+  --primary: #1e3a8a; --primary-hover: #152a63; --primary-light: #eef2ff;
+  --success: #059669; --success-bg: #d1fae5; --success-text: #065f46;
+  --danger: #dc2626; --danger-bg: #fee2e2; --danger-text: #991b1b;
+  --warn: #d97706; --warn-bg: #fef3c7; --warn-text: #92400e;
+  --edit: #7c3aed; --info: #0891b2; --info-bg: #e0f2fe;
+  --salary: #be185d; --salary-bg: #fce7f3;
+  --overtime: #c2410c; --overtime-bg: #ffedd5;
+  --shadow: rgba(0,0,0,.06); --shadow-lg: rgba(0,0,0,.18);
+  --header-text: #fff; --th-bg: #f1f5f9; --th-text: #333; --hover: #fafafa;
+  --input-bg: #fff; --input-text: #222;
+}
+body.dark {
+  --bg: #0f172a; --surface: #1e293b; --surface-2: #0f172a; --border: #334155; --border-2: #475569;
+  --text: #e2e8f0; --text-muted: #94a3b8; --text-light: #64748b;
+  --primary-light: #1e3a8a33; --success-bg: #064e3b; --success-text: #6ee7b7;
+  --danger-bg: #7f1d1d; --danger-text: #fca5a5; --warn-bg: #78350f; --warn-text: #fcd34d;
+  --info-bg: #164e63; --salary-bg: #831843; --overtime-bg: #7c2d12;
+  --shadow: rgba(0,0,0,.3); --shadow-lg: rgba(0,0,0,.5);
+  --th-bg: #334155; --th-text: #cbd5e1; --hover: #334155; --input-bg: #0f172a; --input-text: #e2e8f0;
+}
+* { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); transition: background .3s, color .3s; }
+header { background: var(--primary); color: var(--header-text); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+header h1 { margin: 0; font-size: 18px; }
+.hbtns { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.hbtns button { padding: 7px 10px; font-size: 12px; }
+.tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tab { flex: 1; min-width: 80px; padding: 11px 4px; text-align: center; cursor: pointer; font-weight: bold; color: var(--text-muted); border-bottom: 3px solid transparent; white-space: nowrap; font-size: 12px; }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--primary-light); }
+.container { padding: 16px; max-width: 1200px; margin: auto; }
+.card { background: var(--surface); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 6px var(--shadow); }
+.card h3 { margin: 0 0 12px; font-size: 16px; color: var(--primary); }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 10px; margin-bottom: 10px; }
+input, select, textarea { padding: 9px; border: 1px solid var(--border-2); border-radius: 6px; font-size: 14px; width: 100%; background: var(--input-bg); color: var(--input-text); }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px var(--primary-light); }
+textarea { resize: vertical; min-height: 60px; font-family: inherit; }
+button { padding: 9px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; transition: all .15s; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 12px; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-warn { background: var(--warn); color: #fff; }
+.btn-gray { background: #64748b; color: #fff; }
+.btn-edit { background: var(--edit); color: #fff; padding: 5px 10px; font-size: 12px; }
+.btn-salary { background: var(--salary); color: #fff; padding: 7px 10px; font-size: 12px; }
+.btn-overtime { background: var(--overtime); color: #fff; padding: 7px 10px; font-size: 12px; }
+.btn-undo { background: #f59e0b; color: #fff; padding: 6px 10px; font-size: 14px; }
+.btn-redo { background: #10b981; color: #fff; padding: 6px 10px; font-size: 14px; }
+.btn-export-main { background: #0891b2; color: #fff; padding: 7px 12px; font-size: 12px; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 10px; }
+.stat { background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: #fff; padding: 12px; border-radius: 8px; text-align: center; }
+.stat.green { background: linear-gradient(135deg, var(--success), #10b981); }
+.stat.red { background: linear-gradient(135deg, var(--danger), #ef4444); }
+.stat.salary { background: linear-gradient(135deg, var(--salary), #db2777); }
+.stat.overtime { background: linear-gradient(135deg, var(--overtime), #ea580c); }
+.stat.total { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+.stat.warn { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+.stat small { display: block; opacity: .85; font-size: 11px; margin-bottom: 4px; }
+.stat b { font-size: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 7px 5px; border-bottom: 1px solid var(--border); text-align: center; }
+th { background: var(--th-bg); color: var(--th-text); }
+tr:hover { background: var(--hover); }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+.filters input, .filters select { width: auto; flex: 1; min-width: 110px; }
+.filter-active-badge { background: var(--warn-bg); color: var(--warn-text); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+.hidden { display: none !important; }
+.empty { text-align: center; color: var(--text-light); padding: 20px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; }
+.badge.in { background: var(--success-bg); color: var(--success-text); }
+.badge.out { background: var(--danger-bg); color: var(--danger-text); }
+.badge.emp { background: var(--primary-light); color: var(--primary); }
+.badge.salary { background: var(--salary-bg); color: var(--salary); }
+.badge.overtime { background: var(--overtime-bg); color: var(--overtime); }
+.lock-screen { position: fixed; inset: 0; background: var(--primary); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.lock-box { background: var(--surface); padding: 30px; border-radius: 12px; text-align: center; max-width: 320px; width: 90%; }
+.lock-box h2 { margin: 0 0 16px; color: var(--primary); }
+.chart-box { position: relative; height: 260px; }
+.month-select { display: flex; gap: 8px; margin-bottom: 12px; }
+.month-select select { flex: 1; }
+.ctx-menu { position: fixed; background: var(--surface); border-radius: 8px; box-shadow: 0 4px 20px var(--shadow-lg); padding: 6px; z-index: 5000; min-width: 220px; display: none; border: 1px solid var(--border); }
+.ctx-menu h4 { margin: 4px 8px 6px; font-size: 13px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.ctx-item { padding: 8px 10px; cursor: pointer; border-radius: 5px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.ctx-item:hover { background: var(--primary-light); }
+.ctx-item.danger { color: var(--danger); }
+.ctx-item.danger:hover { background: var(--danger-bg); }
+.ctx-sep { height: 1px; background: var(--border); margin: 4px 0; }
+.confirm-bg, .rep-modal, .edit-bg, .receipt-modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 6000; }
+.confirm-box { background: var(--surface); padding: 22px; border-radius: 10px; max-width: 360px; width: 90%; text-align: center; }
+.confirm-box h3 { margin: 0 0 10px; color: var(--primary); font-size: 16px; }
+.confirm-box p { margin: 0 0 16px; font-size: 13px; color: var(--text-muted); white-space: pre-line; }
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btns button { flex: 1; }
+.btn-cancel { background: var(--border); color: var(--text); }
+.rep-box { background: var(--surface); padding: 18px; border-radius: 10px; max-width: 600px; width: 92%; max-height: 80vh; overflow-y: auto; }
+.rep-box h3 { margin: 0 0 12px; color: var(--primary); }
+.proj-click { cursor: pointer; }
+.proj-click:hover { background: var(--primary-light) !important; }
+.autocomplete-wrap { position: relative; }
+.autocomplete-list { position: absolute; top: 100%; left: 0; right: 0; background: var(--surface); border: 1px solid var(--border); border-top: none; border-radius: 0 0 6px 6px; box-shadow: 0 4px 12px var(--shadow); max-height: 200px; overflow-y: auto; z-index: 1000; display: none; }
+.autocomplete-list.show { display: block; }
+.autocomplete-item { padding: 8px 10px; cursor: pointer; font-size: 13px; border-bottom: 1px solid var(--border); }
+.autocomplete-item:hover, .autocomplete-item.active { background: var(--primary-light); color: var(--primary); font-weight: bold; }
+.autocomplete-item mark { background: #fde68a; color: #000; padding: 0 2px; border-radius: 2px; }
+.date-input { direction: ltr; text-align: center; font-family: 'Courier New', monospace; letter-spacing: 1px; }
+.amount-input { direction: ltr; text-align: left; font-weight: bold; }
+@keyframes flash { 0% { background: var(--success-bg); } 100% { background: transparent; } }
+.flash-row { animation: flash 2s ease-out; }
+.saved-btn { animation: pulse-btn .3s ease; background: var(--success) !important; }
+@keyframes pulse-btn { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.shake { animation: shake .3s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.err-msg { color: var(--danger); font-size: 12px; margin-top: 4px; display: none; }
+.err-msg.show { display: block; }
+.edit-box { background: var(--surface); padding: 20px; border-radius: 10px; max-width: 500px; width: 92%; max-height: 90vh; overflow-y: auto; }
+.edit-box h3 { margin: 0 0 14px; color: var(--primary); font-size: 16px; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
+.edit-box label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: bold; }
+.edit-box .field { margin-bottom: 12px; }
+.edit-btns { display: flex; gap: 10px; margin-top: 16px; }
+.edit-btns button { flex: 1; }
+.receipt-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; cursor: pointer; border: 2px solid var(--border); vertical-align: middle; }
+.receipt-text-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 6px; background: var(--info-bg); color: var(--info); font-size: 18px; cursor: pointer; border: 2px solid var(--info); }
+.receipt-modal { background: rgba(0,0,0,.85); z-index: 7000; padding: 20px; }
+.receipt-box { background: var(--surface); border-radius: 12px; padding: 16px; max-width: 90vw; max-height: 90vh; overflow: auto; text-align: center; }
+.receipt-box img { max-width: 100%; max-height: 70vh; border-radius: 8px; }
+.receipt-box .receipt-text-view { background: var(--surface-2); padding: 16px; border-radius: 8px; text-align: right; font-size: 14px; line-height: 1.8; white-space: pre-wrap; max-height: 60vh; overflow-y: auto; }
+.receipt-preview { position: relative; display: inline-block; }
+.receipt-preview img { max-width: 120px; max-height: 120px; border-radius: 8px; border: 2px solid var(--border); }
+.receipt-preview .remove-btn { position: absolute; top: -8px; left: -8px; background: var(--danger); color: #fff; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 14px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+.file-upload-area { border: 2px dashed var(--border-2); border-radius: 8px; padding: 16px; text-align: center; cursor: pointer; background: var(--surface-2); }
+.file-upload-area:hover { border-color: var(--primary); background: var(--primary-light); }
+.file-upload-area.has-file { border-color: var(--success); background: var(--success-bg); }
+.file-upload-area input[type=file] { display: none; }
+.receipt-section { margin-top: 10px; }
+.receipt-section label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: bold; }
+.toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 8000; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { background: var(--success); color: #fff; padding: 12px 20px; border-radius: 8px; box-shadow: 0 4px 20px var(--shadow-lg); font-size: 13px; font-weight: bold; pointer-events: auto; max-width: 90vw; }
+.toast.warn { background: var(--warn); }
+.toast.error { background: var(--danger); }
+.toast.out { opacity: 0; transition: opacity .3s; }
+.theme-btn { background: rgba(255,255,255,.15); color: #fff; padding: 7px 10px; border-radius: 6px; font-size: 16px; cursor: pointer; border: 1px solid rgba(255,255,255,.25); }
+.theme-panel { position: fixed; top: 55px; left: 20px; background: var(--surface); border-radius: 12px; box-shadow: 0 8px 30px var(--shadow-lg); padding: 16px; z-index: 5500; min-width: 260px; border: 1px solid var(--border); display: none; }
+.theme-panel.show { display: block; }
+.theme-panel h4 { margin: 0 0 12px; font-size: 14px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.theme-option { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 6px; }
+.theme-option:hover { background: var(--primary-light); }
+.theme-option.active { background: var(--primary-light); border: 2px solid var(--primary); }
+.color-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.color-swatch { width: 100%; height: 40px; border-radius: 8px; cursor: pointer; border: 3px solid transparent; position: relative; }
+.color-swatch.active { border-color: var(--text); }
+.color-swatch.active::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.theme-separator { height: 1px; background: var(--border); margin: 12px 0; }
+.theme-close { position: absolute; top: 8px; left: 8px; background: var(--border); color: var(--text); border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.export-panel { position: fixed; top: 55px; right: 20px; background: var(--surface); border-radius: 12px; box-shadow: 0 8px 30px var(--shadow-lg); padding: 18px; z-index: 5500; min-width: 320px; max-width: 95vw; border: 1px solid var(--border); display: none; }
+.export-panel.show { display: block; }
+.export-panel h4 { margin: 0 0 14px; font-size: 15px; color: var(--primary); border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
+.export-section-title { font-size: 12px; font-weight: bold; color: var(--text-muted); margin: 12px 0 8px; }
+.export-options { display: flex; flex-direction: column; gap: 6px; }
+.export-option { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 13px; }
+.export-option:hover { border-color: var(--primary); background: var(--primary-light); }
+.export-option.selected { border-color: var(--primary); background: var(--primary-light); font-weight: bold; color: var(--primary); }
+.export-option input[type=radio] { width: auto; margin: 0; }
+.export-actions { display: flex; gap: 8px; margin-top: 16px; }
+.export-actions button { flex: 1; padding: 10px; }
+.export-close { position: absolute; top: 10px; left: 10px; background: var(--border); color: var(--text); border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.folder-info { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.folder-info b { color: var(--primary); }
+.folder-info .folder-path { flex: 1; word-break: break-all; color: var(--text-muted); }
+.emp-setting-row { display: flex; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; background: var(--surface-2); flex-wrap: wrap; }
+.emp-setting-row .emp-name { flex: 1; min-width: 100px; font-weight: bold; }
+.emp-setting-row input { padding: 6px 8px; font-size: 12px; max-width: 140px; }
+.emp-setting-row .small-label { font-size: 10px; color: var(--text-muted); display: block; margin-bottom: 2px; }
+
+/* ===== کارت حقوق هر کارمند ===== */
+.salary-card { background: var(--surface); border: 2px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; transition: all .2s; }
+.salary-card:hover { box-shadow: 0 4px 12px var(--shadow); }
+.salary-card.has-debt { border-color: var(--danger); }
+.salary-card.has-credit { border-color: var(--success); }
+.salary-card.settled { border-color: var(--warn); }
+.salary-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--primary-light); }
+.salary-card-header h4 { margin: 0; color: var(--primary); font-size: 15px; }
+.salary-card-header .salary-type { font-size: 11px; color: var(--text-muted); background: var(--surface-2); padding: 3px 8px; border-radius: 10px; }
+.salary-line { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13px; border-bottom: 1px dashed var(--border); }
+.salary-line:last-child { border-bottom: none; }
+.salary-line .label { color: var(--text-muted); }
+.salary-line .value { font-weight: bold; }
+.salary-line .value.red { color: var(--danger); }
+.salary-line .value.green { color: var(--success); }
+.salary-line .value.orange { color: var(--overtime); }
+.salary-line .value.blue { color: var(--primary); }
+.salary-line.sub { font-size: 12px; padding-right: 20px; color: var(--text-muted); }
+.salary-line.total { border-top: 2px solid var(--primary-light); margin-top: 6px; padding-top: 10px; font-size: 14px; font-weight: bold; }
+.salary-line.result { border-top: 2px solid var(--border); margin-top: 6px; padding-top: 10px; font-size: 15px; font-weight: bold; }
+.salary-status { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-top: 8px; }
+.salary-status.debt { background: var(--danger-bg); color: var(--danger-text); }
+.salary-status.credit { background: var(--success-bg); color: var(--success-text); }
+.salary-status.settled { background: var(--warn-bg); color: var(--warn-text); }
+.salary-card-actions { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+@media print { header, .tabs, .filters, .hbtns, button, .theme-panel, .export-panel { display: none !important; } }
+@media (max-width: 500px) {
+  .theme-panel, .export-panel { left: 10px; right: 10px; min-width: auto; }
+  header h1 { font-size: 15px; }
+  .hbtns button { padding: 6px 8px; font-size: 11px; }
+  .tab { font-size: 11px; min-width: 70px; }
+}
+</style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock-screen hidden">
+  <div class="lock-box">
+    <h2>🔒 حسابیار</h2>
+    <input id="lockPass" type="password" placeholder="رمز عبور" style="margin-bottom:10px">
+    <button class="btn-primary" style="width:100%" onclick="tryUnlock()">ورود</button>
+    <p id="lockErr" style="color:var(--danger);font-size:12px;margin-top:10px"></p>
+  </div>
+</div>
+
+<header>
+  <h1>📊 حسابیار</h1>
+  <div class="hbtns">
+    <button class="btn-undo" id="btnUndo" onclick="undo()" title="بازگشت (Ctrl+Z)" disabled>↶</button>
+    <button class="btn-redo" id="btnRedo" onclick="redo()" title="جلو (Ctrl+Y)" disabled>↷</button>
+    <button class="btn-export-main" onclick="toggleExportPanel()" title="خروجی">📤 خروجی</button>
+    <button class="btn-warn" onclick="backupJSON()">💾 پشتیبان</button>
+    <button class="btn-gray" onclick="restoreJSON()">📂 بازیابی</button>
+    <button class="theme-btn" onclick="toggleThemePanel()" title="تم">🎨</button>
+  </div>
+</header>
+
+<div id="themePanel" class="theme-panel">
+  <span class="theme-close" onclick="closeThemePanel()">×</span>
+  <h4>🎨 تنظیمات تم</h4>
+  <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:bold">حالت نمایش</div>
+  <div class="theme-option" id="opt-light" onclick="setTheme('light')"><span>☀️ روشن</span><span id="check-light"></span></div>
+  <div class="theme-option" id="opt-dark" onclick="setTheme('dark')"><span>🌙 تیره</span><span id="check-dark"></span></div>
+  <div class="theme-separator"></div>
+  <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:bold">رنگ اصلی</div>
+  <div class="color-picker" id="colorPicker"></div>
+</div>
+
+<div id="exportPanel" class="export-panel">
+  <span class="export-close" onclick="closeExportPanel()">×</span>
+  <h4>📤 خروجی گرفتن</h4>
+  <div class="export-section-title">📊 کدوم بخش؟</div>
+  <div class="export-options" id="exportSection">
+    <label class="export-option selected"><input type="radio" name="exportSection" value="all" checked onchange="onExportChange()"><span>📦 همه (مالی + حضور + حقوق)</span></label>
+    <label class="export-option"><input type="radio" name="exportSection" value="finance" onchange="onExportChange()"><span>💰 فقط مالی</span></label>
+    <label class="export-option"><input type="radio" name="exportSection" value="attendance" onchange="onExportChange()"><span>👷 فقط حضور</span></label>
+    <label class="export-option"><input type="radio" name="exportSection" value="salary" onchange="onExportChange()"><span>💼 فقط حقوق</span></label>
+    <label class="export-option"><input type="radio" name="exportSection" value="overtime" onchange="onExportChange()"><span>⏰ فقط اضافه‌کاری</span></label>
+  </div>
+  <div class="export-section-title">📄 نوع فایل؟</div>
+  <div class="export-options" id="exportFormat">
+    <label class="export-option selected"><input type="radio" name="exportFormat" value="excel" checked onchange="onExportChange()"><span>📊 Excel (.xls)</span></label>
+    <label class="export-option"><input type="radio" name="exportFormat" value="pdf" onchange="onExportChange()"><span>📄 PDF (.pdf)</span></label>
+    <label class="export-option"><input type="radio" name="exportFormat" value="json" onchange="onExportChange()"><span>💾 JSON (پشتیبان)</span></label>
+  </div>
+  <div class="export-actions">
+    <button class="btn-primary" onclick="doExport()">📥 دانلود</button>
+    <button class="btn-cancel" onclick="closeExportPanel()">انصراف</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="finance" onclick="switchTab('finance')">💰 مالی</div>
+  <div class="tab" data-tab="attendance" onclick="switchTab('attendance')">👷 حضور</div>
+  <div class="tab" data-tab="salary" onclick="switchTab('salary')">💼 حقوق</div>
+  <div class="tab" data-tab="overtime" onclick="switchTab('overtime')">⏰ اضافه‌کاری</div>
+  <div class="tab" data-tab="reports" onclick="switchTab('reports')">📊 گزارش</div>
+  <div class="tab" data-tab="manage" onclick="switchTab('manage')">⚙️ مدیریت</div>
+</div>
+
+<div class="container">
+
+<!-- ============ مالی ============ -->
+<div id="tab-finance">
+  <div class="card">
+    <h3>➕ ثبت تراکنش</h3>
+    <div class="form-row">
+      <select id="fType"><option value="income">دریافتی</option><option value="expense">پرداختی</option></select>
+      <input id="fAmount" class="amount-input" type="text" inputmode="numeric" placeholder="مبلغ (تومان)">
+      <input id="fDate" class="date-input" type="text" placeholder="۱۴۰۳/۰۹/۱۵" maxlength="10">
+      <select id="fProject" onchange="onProjectChange()"><option value="">— پروژه —</option></select>
+      <select id="fEmployer"><option value="">— کارفرما —</option></select>
+    </div>
+    <div class="form-row">
+      <div class="autocomplete-wrap"><input id="fFrom" placeholder="مبدأ" autocomplete="off"></div>
+      <div class="autocomplete-wrap"><input id="fTo" placeholder="مقصد" autocomplete="off"></div>
+      <div class="autocomplete-wrap"><input id="fDesc" placeholder="توضیحات" autocomplete="off"></div>
+    </div>
+    <div class="receipt-section">
+      <label>📎 رسید (اختیاری)</label>
+      <div class="form-row">
+        <div>
+          <div class="file-upload-area" id="uploadArea" onclick="document.getElementById('fReceiptImage').click()">
+            <div id="uploadAreaText">📷 کلیک = انتخاب عکس</div>
+            <input type="file" id="fReceiptImage" accept="image/*" onchange="onReceiptImageSelected()">
+          </div>
+        </div>
+        <div><textarea id="fReceiptText" placeholder="یادداشت رسید..."></textarea></div>
+      </div>
+      <div id="receiptPreviewWrap" class="hidden" style="margin-bottom:10px">
+        <div class="receipt-preview"><img id="receiptPreviewImg"><span class="remove-btn" onclick="removeReceiptImage()">×</span></div>
+      </div>
+    </div>
+    <p id="fErr" class="err-msg"></p>
+    <button class="btn-primary" id="btnAddFinance" onclick="addFinance()">ثبت</button>
+  </div>
+
+  <div class="card">
+    <h3>📈 خلاصه مالی</h3>
+    <div class="summary">
+      <div class="stat green"><small>دریافتی</small><b id="sIncome">0</b></div>
+      <div class="stat red"><small>پرداختی</small><b id="sExpense">0</b></div>
+      <div class="stat"><small>مانده</small><b id="sBalance">0</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📋 لیست تراکنش‌ها (<span id="finCount">0</span> مورد) <span id="filterActiveBadge" class="filter-active-badge hidden">🔍 فیلتر فعال</span></h3>
+    <div class="filters">
+      <select id="filterType"><option value="">همه</option><option value="income">دریافتی</option><option value="expense">پرداختی</option></select>
+      <select id="filterProject"><option value="">همه پروژه‌ها</option></select>
+      <select id="filterEmployer"><option value="">همه کارفرماها</option></select>
+      <input id="filterFrom" class="date-input" placeholder="از تاریخ">
+      <input id="filterTo" class="date-input" placeholder="تا تاریخ">
+      <input id="filterAccount" placeholder="جستجوی حساب">
+      <button class="btn-gray" onclick="resetFinanceFilters()">🔄 ریست</button>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="financeTable">
+      <thead><tr><th>#</th><th>نوع</th><th>مبلغ</th><th>تاریخ</th><th>پروژه</th><th>کارفرما</th><th>مبدأ</th><th>مقصد</th><th>رسید</th><th>عملیات</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ حضور ============ -->
+<div id="tab-attendance" class="hidden">
+  <div class="card">
+    <h3>➕ ثبت روز کاری</h3>
+    <div class="form-row">
+      <select id="aEmployee"><option value="">— کارمند —</option></select>
+      <input id="aDate" class="date-input" type="text" placeholder="۱۴۰۳/۰۹/۱۵" maxlength="10">
+      <select id="aProject"><option value="">— پروژه —</option></select>
+      <input id="aDays" class="amount-input" type="text" inputmode="decimal" placeholder="روز" value="1">
+    </div>
+    <p id="aErr" class="err-msg"></p>
+    <button class="btn-primary" id="btnAddAtt" onclick="addAttendance()">ثبت</button>
+  </div>
+
+  <div class="card">
+    <h3>📊 جمع روزهای کاری</h3>
+    <table id="employeeSummary"><thead><tr><th>کارمند</th><th>جمع روز</th><th>حقوق روزانه</th><th>جمع حقوق</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="card">
+    <h3>📋 لیست روزها (<span id="attCount">0</span> مورد) <span id="attFilterActiveBadge" class="filter-active-badge hidden">🔍 فیلتر فعال</span></h3>
+    <div class="filters">
+      <select id="filterEmp"><option value="">همه کارمندان</option></select>
+      <select id="filterProjAtt"><option value="">همه پروژه‌ها</option></select>
+      <input id="filterFromAtt" class="date-input" placeholder="از تاریخ">
+      <input id="filterToAtt" class="date-input" placeholder="تا تاریخ">
+      <button class="btn-gray" onclick="resetAttFilters()">🔄 ریست</button>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="attTable">
+      <thead><tr><th>#</th><th>کارمند</th><th>تاریخ</th><th>پروژه</th><th>روز</th><th>عملیات</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ حقوق ============ -->
+<div id="tab-salary" class="hidden">
+  <div class="card">
+    <h3>💼 ثبت پرداخت / دریافت حقوق</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px">پرداخت حقوق به کارمند (پرداختی) یا دریافت حقوق از کارمند (دریافتی) — با تاریخ و توضیحات</p>
+    <div class="form-row">
+      <select id="sType"><option value="expense">پرداختی به کارمند</option><option value="income">دریافتی از کارمند</option></select>
+      <select id="sEmployee"><option value="">— کارمند —</option></select>
+      <input id="sAmount" class="amount-input" type="text" inputmode="numeric" placeholder="مبلغ (تومان)">
+      <input id="sDate" class="date-input" type="text" placeholder="۱۴۰۳/۰۹/۱۵" maxlength="10">
+    </div>
+    <div class="form-row">
+      <select id="sPeriod"><option value="daily">روزانه</option><option value="monthly" selected>ماهانه</option></select>
+      <input id="sDesc" placeholder="توضیحات (مثلاً: حقوق آبان ۱۴۰۳)">
+      <div class="autocomplete-wrap"><input id="sAccount" placeholder="حساب/کارت" autocomplete="off"></div>
+    </div>
+    <p id="sErr" class="err-msg"></p>
+    <button class="btn-salary" id="btnAddSalary" onclick="addSalary()">💼 ثبت حقوق</button>
+  </div>
+
+  <div class="card">
+    <h3>📈 خلاصه تجمیعی حقوق</h3>
+    <div class="summary">
+      <div class="stat red"><small>جمع پرداختی حقوق</small><b id="salTotalPaid">0</b></div>
+      <div class="stat green"><small>جمع دریافتی حقوق</small><b id="salTotalReceived">0</b></div>
+      <div class="stat overtime"><small>جمع حقوق اضافه‌کاری</small><b id="salTotalOvertime">0</b></div>
+      <div class="stat total"><small>جمع کل پرداختی</small><b id="salGrandTotal">0</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>👥 خلاصه حقوق هر کارمند <span style="font-size:11px;color:var(--text-muted);font-weight:normal">(محاسبه بر اساس روزهای کاری + تفریق پرداختی)</span></h3>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px">
+      حقوق محاسبه‌شده = (روزهای کاری × حقوق روزانه) یا (حقوق ماهانه) + اضافه‌کاری<br>
+      <b style="color:var(--primary)">مانده = حقوق محاسبه‌شده − پرداختی‌های واقعی</b>
+    </p>
+    <div id="salaryByEmployee"></div>
+  </div>
+
+  <div class="card">
+    <h3>📋 لیست پرداخت‌های حقوق (<span id="salCount">0</span> مورد)</h3>
+    <div class="filters">
+      <select id="filterSalEmp"><option value="">همه کارمندان</option></select>
+      <select id="filterSalType"><option value="">همه</option><option value="expense">پرداختی</option><option value="income">دریافتی</option></select>
+      <input id="filterSalFrom" class="date-input" placeholder="از تاریخ">
+      <input id="filterSalTo" class="date-input" placeholder="تا تاریخ">
+      <button class="btn-gray" onclick="resetSalaryFilters()">🔄 ریست</button>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="salaryTable">
+      <thead><tr><th>#</th><th>نوع</th><th>کارمند</th><th>مبلغ</th><th>دوره</th><th>تاریخ</th><th>توضیحات</th><th>حساب</th><th>عملیات</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ اضافه‌کاری ============ -->
+<div id="tab-overtime" class="hidden">
+  <div class="card">
+    <h3>⏰ ثبت اضافه‌کاری</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px">مبلغ اضافه‌کاری خودکار از نرخ ساعتی هر کارمند محاسبه می‌شود</p>
+    <div class="form-row">
+      <select id="oEmployee" onchange="onOvertimeEmployeeChange()"><option value="">— کارمند —</option></select>
+      <input id="oDate" class="date-input" type="text" placeholder="۱۴۰۳/۰۹/۱۵" maxlength="10">
+      <input id="oHours" class="amount-input" type="text" inputmode="decimal" placeholder="ساعت">
+      <input id="oRate" class="amount-input" type="text" inputmode="numeric" placeholder="نرخ ساعتی" readonly style="background:var(--surface-2)">
+    </div>
+    <div class="form-row">
+      <select id="oProject"><option value="">— پروژه (اختیاری) —</option></select>
+      <input id="oDesc" placeholder="توضیحات">
+      <input id="oTotal" class="amount-input" type="text" placeholder="جمع مبلغ" readonly style="background:var(--surface-2);font-weight:bold">
+    </div>
+    <p id="oErr" class="err-msg"></p>
+    <button class="btn-overtime" id="btnAddOvertime" onclick="addOvertime()">⏰ ثبت اضافه‌کاری</button>
+  </div>
+
+  <div class="card">
+    <h3>📊 جمع اضافه‌کاری</h3>
+    <table id="overtimeSummary"><thead><tr><th>کارمند</th><th>جمع ساعات</th><th>نرخ ساعتی</th><th>جمع مبلغ</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="card">
+    <h3>📋 لیست اضافه‌کاری‌ها (<span id="otCount">0</span> مورد)</h3>
+    <div class="filters">
+      <select id="filterOtEmp"><option value="">همه کارمندان</option></select>
+      <select id="filterOtProject"><option value="">همه پروژه‌ها</option></select>
+      <input id="filterOtFrom" class="date-input" placeholder="از تاریخ">
+      <input id="filterOtTo" class="date-input" placeholder="تا تاریخ">
+      <button class="btn-gray" onclick="resetOvertimeFilters()">🔄 ریست</button>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="overtimeTable">
+      <thead><tr><th>#</th><th>کارمند</th><th>تاریخ</th><th>ساعت</th><th>نرخ</th><th>جمع</th><th>پروژه</th><th>توضیحات</th><th>عملیات</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ گزارش ============ -->
+<div id="tab-reports" class="hidden">
+  <div class="card">
+    <h3>📊 گزارش ماهانه</h3>
+    <div class="month-select">
+      <select id="repMonth"></select>
+      <select id="repProject"><option value="">همه پروژه‌ها</option></select>
+    </div>
+    <button class="btn-primary" onclick="renderReports()">نمایش</button>
+    <button class="btn-gray" onclick="printInvoice()">🖨️ چاپ</button>
+  </div>
+  <div id="reportContent" class="hidden">
+    <div class="card">
+      <h3>خلاصه ماه</h3>
+      <div class="summary">
+        <div class="stat green"><small>دریافتی ماه</small><b id="rIncome">0</b></div>
+        <div class="stat red"><small>پرداختی ماه</small><b id="rExpense">0</b></div>
+        <div class="stat"><small>مانده ماه</small><b id="rBalance">0</b></div>
+        <div class="stat salary"><small>حقوق ماه</small><b id="rSalary">0</b></div>
+        <div class="stat overtime"><small>اضافه‌کار ماه</small><b id="rOvertime">0</b></div>
+      </div>
+    </div>
+    <div class="card"><h3>📈 نمودار</h3><div class="chart-box"><canvas id="chart1"></canvas></div></div>
+    <div class="card">
+      <h3>📋 تراکنش‌های ماه</h3>
+      <div style="overflow-x:auto">
+      <table id="repTable">
+        <thead><tr><th>نوع</th><th>مبلغ</th><th>تاریخ</th><th>پروژه</th><th>کارفرما</th><th>رسید</th><th>توضیحات</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ مدیریت ============ -->
+<div id="tab-manage" class="hidden">
+  <div class="card">
+    <h3>👥 کارمندان و تنظیمات حقوق</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px">برای هر کارمند: نوع حقوق (روزانه/ماهانه)، مبلغ حقوق، و نرخ ساعتی اضافه‌کاری</p>
+    <div class="form-row">
+      <input id="newEmp" placeholder="نام کارمند جدید">
+      <button class="btn-primary" onclick="addEmployee()">افزودن</button>
+    </div>
+    <div id="empList" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h3>📁 پروژه‌ها و کارفرماها</h3>
+    <div class="form-row">
+      <input id="newProj" placeholder="نام پروژه جدید">
+      <button class="btn-primary" onclick="addProject()">افزودن پروژه</button>
+    </div>
+    <div id="projList"></div>
+  </div>
+
+  <div class="card">
+    <h3>📂 محل ذخیره‌سازی فایل‌ها</h3>
+    <div id="folderStatus"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn-primary" onclick="chooseBackupFolder()">📁 انتخاب پوشه</button>
+      <button class="btn-warn" onclick="changeBackupFolder()">🔄 تغییر پوشه</button>
+      <button class="btn-gray" onclick="clearBackupFolder()">❌ حذف</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔒 رمز عبور</h3>
+    <div class="form-row">
+      <input id="setPass" type="password" placeholder="رمز جدید (خالی=غیرفعال)">
+      <button class="btn-primary" onclick="setPassword()">ذخیره</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📊 حجم داده‌ها و پشتیبان خودکار</h3>
+    <div id="storageInfo" style="font-size:13px;line-height:2"></div>
+  </div>
+
+  <div class="card">
+    <h3>🗑️ پاکسازی</h3>
+    <button class="btn-danger" onclick="clearAll()">پاک کردن همه داده‌ها</button>
+  </div>
+</div>
+
+</div>
+
+<div id="ctxMenu" class="ctx-menu"></div>
+
+<div id="confirmBg" class="confirm-bg hidden">
+  <div class="confirm-box">
+    <h3 id="confirmTitle">تأیید</h3>
+    <p id="confirmMsg"></p>
+    <div class="confirm-btns">
+      <button class="btn-primary" id="confirmYes">بله</button>
+      <button class="btn-cancel" id="confirmNo">خیر</button>
+    </div>
+  </div>
+</div>
+
+<div id="repModal" class="rep-modal hidden"><div class="rep-box" id="repBox"></div></div>
+<div id="editBg" class="edit-bg hidden"><div class="edit-box" id="editBox"></div></div>
+<div id="receiptModal" class="receipt-modal hidden"><div class="receipt-box" id="receiptBox"></div></div>
+<div id="toastContainer" class="toast-container"></div>
+
+<input type="file" id="fileInput" accept=".json,application/json" class="hidden">
+
+<script>
+// ===================================================================
+// ============ تبدیل اعداد ============
+// ===================================================================
+function faToEn(str) {
+  return String(str)
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+function enToFa(str) { return String(str).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+
+// ===================================================================
+// ============ تاریخ شمسی ============
+// ===================================================================
+function toJalali(g) {
+  try {
+    const gd = new Date(g + 'T00:00:00'); if (isNaN(gd)) return g;
+    const gy = gd.getFullYear(), gm = gd.getMonth()+1, gd2 = gd.getDate();
+    const g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+    let jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    const gy2 = (gm > 2) ? gy+1 : gy;
+    let days = (365*gy) + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd2 + g_d_m[gm-1];
+    jy += 33 * Math.floor(days/12053); days %= 12053;
+    jy += 4 * Math.floor(days/1461); days %= 1461;
+    if (days > 365) { jy += Math.floor((days-1)/365); days = (days-1)%365; }
+    const jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+    const jd = 1 + ((days < 186) ? days%31 : (days-186)%30);
+    return `${jy}/${String(jm).padStart(2,'0')}/${String(jd).padStart(2,'0')}`;
+  } catch (err) { return '1400/01/01'; }
+}
+function todayJalali() {
+  try { return toJalali(new Date().toISOString().slice(0,10)); }
+  catch (err) { const d = new Date(); return d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0'); }
+}
+function parseDate(input) {
+  if (!input) return null;
+  let s = faToEn(String(input)).trim();
+  const digitsOnly = s.replace(/\D/g, '');
+  if (digitsOnly.length !== 8) return null;
+  const y = parseInt(digitsOnly.slice(0,4));
+  const m = parseInt(digitsOnly.slice(4,6));
+  const d = parseInt(digitsOnly.slice(6,8));
+  if (y < 1300 || y > 1500) return null;
+  if (m < 1 || m > 12) return null;
+  if (d < 1 || d > 31) return null;
+  if (m <= 6 && d > 31) return null;
+  if (m > 6 && m <= 11 && d > 30) return null;
+  if (m === 12 && d > 30) return null;
+  return `${y}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`;
+}
+function normalizeDate(s) {
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return toJalali(s);
+  return s.replace(/-/g,'/');
+}
+
+// ===================================================================
+// ============ تاریخ پیش‌فرض هوشمند ============
+// ===================================================================
+function getLastUsedDate() {
+  try { const last = localStorage.getItem('hesabyar_lastDate'); if (last && parseDate(last)) return last; } catch (e) {}
+  return todayJalali();
+}
+function setLastUsedDate(dateStr) { try { const p = parseDate(dateStr); if (p) localStorage.setItem('hesabyar_lastDate', p); } catch (e) {} }
+function applyDefaultDates() {
+  const d = getLastUsedDate();
+  ['fDate','aDate','sDate','oDate'].forEach(id => { const el = document.getElementById(id); if (el && !el.value.trim()) el.value = enToFa(d); });
+}
+
+// ===================================================================
+// ============ نوتیفیکیشن ============
+// ===================================================================
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type === 'warn' ? ' warn' : type === 'error' ? ' error' : '');
+  t.textContent = msg;
+  container.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ===================================================================
+// ============ DB ============
+// ===================================================================
+const DB = {
+  get: (k) => JSON.parse(localStorage.getItem('hesabyar_' + k) || '[]'),
+  set: (k, v) => localStorage.setItem('hesabyar_' + k, JSON.stringify(v)),
+  getStr: (k) => localStorage.getItem('hesabyar_' + k) || '',
+  setStr: (k, v) => localStorage.setItem('hesabyar_' + k, v),
+  getObj: (k) => { try { return JSON.parse(localStorage.getItem('hesabyar_' + k) || '{}'); } catch { return {}; } },
+  setObj: (k, v) => localStorage.setItem('hesabyar_' + k, JSON.stringify(v)),
+  add: (k, item) => { const arr = DB.get(k); arr.push(item); DB.set(k, arr); autoBackup(); },
+  update: (k, id, changes) => {
+    const arr = DB.get(k); const idx = arr.findIndex(x => x.id === id);
+    if (idx >= 0) { arr[idx] = { ...arr[idx], ...changes }; DB.set(k, arr); autoBackup(); }
+  },
+  removeById: (k, id) => { const arr = DB.get(k).filter(x => x.id !== id); DB.set(k, arr); autoBackup(); }
+};
+
+// ===================================================================
+// ============ تنظیمات حقوق کارمندان ============
+// ===================================================================
+function getEmpSettings() { return DB.getObj('emp_settings'); }
+function setEmpSettings(s) { DB.setObj('emp_settings', s); }
+function getEmpSetting(name) {
+  const s = getEmpSettings();
+  return s[name] || { salaryType: 'daily', salary: 0, overtimeRate: 0 };
+}
+function saveEmpSetting(name, setting) { const s = getEmpSettings(); s[name] = setting; setEmpSettings(s); autoBackup(); }
+function removeEmpSetting(name) { const s = getEmpSettings(); delete s[name]; setEmpSettings(s); }
+
+// ===================================================================
+// ============ Undo/Redo ============
+// ===================================================================
+const HISTORY = {
+  undoStack: [], redoStack: [], maxSize: 20,
+  snapshot: () => JSON.stringify({
+    finance: DB.get('finance'), attendance: DB.get('attendance'),
+    salary: DB.get('salary'), overtime: DB.get('overtime'),
+    employees: DB.get('employees'), projects: DB.get('projects'),
+    employers: getEmployersMap(), empSettings: getEmpSettings(),
+    timestamp: Date.now()
+  }),
+  push: () => {
+    try {
+      const current = HISTORY.snapshot();
+      if (HISTORY.undoStack.length && HISTORY.undoStack[HISTORY.undoStack.length - 1] === current) return;
+      HISTORY.undoStack.push(current);
+      if (HISTORY.undoStack.length > HISTORY.maxSize) HISTORY.undoStack.shift();
+      HISTORY.redoStack = [];
+      updateUndoRedoButtons();
+    } catch (err) { console.warn('History push:', err); }
+  },
+  apply: (snapStr) => {
+    try {
+      const snap = JSON.parse(snapStr);
+      DB.set('finance', snap.finance || []); DB.set('attendance', snap.attendance || []);
+      DB.set('salary', snap.salary || []); DB.set('overtime', snap.overtime || []);
+      DB.set('employees', snap.employees || []); DB.set('projects', snap.projects || []);
+      setEmployersMap(snap.employers || {}); setEmpSettings(snap.empSettings || {});
+      refreshDropdowns(); renderFinance(); renderAttendance(); renderSalary(); renderOvertime(); renderManage(); renderStorageInfo();
+    } catch (err) { console.error('History apply:', err); }
+  },
+  canUndo: () => HISTORY.undoStack.length > 0,
+  canRedo: () => HISTORY.redoStack.length > 0
+};
+function undo() {
+  if (!HISTORY.canUndo()) { showToast('چیزی برای بازگشت نیست', 'warn'); return; }
+  try { HISTORY.redoStack.push(HISTORY.snapshot()); HISTORY.apply(HISTORY.undoStack.pop()); updateUndoRedoButtons(); showToast('↶ به عقب', 'warn'); }
+  catch (err) { showToast('❌ خطا', 'error'); }
+}
+function redo() {
+  if (!HISTORY.canRedo()) { showToast('چیزی برای جلو نیست', 'warn'); return; }
+  try { HISTORY.undoStack.push(HISTORY.snapshot()); HISTORY.apply(HISTORY.redoStack.pop()); updateUndoRedoButtons(); showToast('↷ به جلو', 'warn'); }
+  catch (err) { showToast('❌ خطا', 'error'); }
+}
+function updateUndoRedoButtons() {
+  try { document.getElementById('btnUndo').disabled = !HISTORY.canUndo(); document.getElementById('btnRedo').disabled = !HISTORY.canRedo(); } catch (e) {}
+}
+
+// ===================================================================
+// ============ پشتیبان خودکار ============
+// ===================================================================
+const AUTOBACKUP_KEY = 'hesabyar_autobackup';
+const AUTOBACKUP_MAX = 5;
+function autoBackup() {
+  try {
+    const data = {
+      finance: DB.get('finance'), attendance: DB.get('attendance'),
+      salary: DB.get('salary'), overtime: DB.get('overtime'),
+      employees: DB.get('employees'), projects: DB.get('projects'),
+      employers: getEmployersMap(), empSettings: getEmpSettings(),
+      timestamp: Date.now(), date: todayJalali()
+    };
+    const arr = JSON.parse(localStorage.getItem(AUTOBACKUP_KEY) || '[]');
+    arr.push(data); if (arr.length > AUTOBACKUP_MAX) arr.shift();
+    localStorage.setItem(AUTOBACKUP_KEY, JSON.stringify(arr));
+  } catch (err) { console.warn('AutoBackup:', err); }
+}
+function getAutoBackups() { try { return JSON.parse(localStorage.getItem(AUTOBACKUP_KEY) || '[]'); } catch { return []; } }
+function restoreAutoBackup(index) {
+  const backups = getAutoBackups(); if (!backups[index]) return;
+  const b = backups[index];
+  showConfirm('بازیابی خودکار', `پشتیبان خودکار از ${b.date}\n\nادامه؟`, () => {
+    HISTORY.push();
+    DB.set('finance', b.finance || []); DB.set('attendance', b.attendance || []);
+    DB.set('salary', b.salary || []); DB.set('overtime', b.overtime || []);
+    DB.set('employees', b.employees || []); DB.set('projects', b.projects || []);
+    setEmployersMap(b.employers || {}); setEmpSettings(b.empSettings || {});
+    refreshDropdowns(); renderFinance(); renderAttendance(); renderSalary(); renderOvertime(); renderManage(); renderStorageInfo();
+    showToast('✓ بازیابی شد');
+  });
+}
+
+// ===================================================================
+// ============ File System Access ============
+// ===================================================================
+let backupFolderHandle = null;
+async function openIDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('hesabyar_handles', 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('handles')) req.result.createObjectStore('handles'); };
+    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+  });
+}
+async function loadBackupFolder() {
+  try {
+    if (!('indexedDB' in window)) return;
+    const db = await openIDB();
+    const tx = db.transaction('handles', 'readonly');
+    const req = tx.objectStore('handles').get('backupFolder');
+    req.onsuccess = () => {
+      if (req.result) {
+        backupFolderHandle = req.result;
+        backupFolderHandle.queryPermission({ mode: 'readwrite' }).then(perm => {
+          renderFolderStatus(perm === 'granted' ? 'ready' : 'need-permission');
+        }).catch(() => renderFolderStatus('need-permission'));
+      } else renderFolderStatus('none');
+    };
+  } catch (err) { console.warn('loadBackupFolder:', err); renderFolderStatus('none'); }
+}
+async function saveBackupFolderToIDB(handle) {
+  try { const db = await openIDB(); db.transaction('handles', 'readwrite').objectStore('handles').put(handle, 'backupFolder'); }
+  catch (err) { console.warn('saveBackupFolderToIDB:', err); }
+}
+async function deleteBackupFolderFromIDB() {
+  try { const db = await openIDB(); db.transaction('handles', 'readwrite').objectStore('handles').delete('backupFolder'); }
+  catch (err) { console.warn('deleteBackupFolderFromIDB:', err); }
+}
+function renderFolderStatus(state) {
+  const el = document.getElementById('folderStatus'); if (!el) return;
+  const supported = 'showDirectoryPicker' in window;
+  if (!supported) { el.innerHTML = `<div class="folder-info" style="border-color:var(--warn);background:var(--warn-bg)">⚠️ مرورگر پشتیبانی نمی‌کند. فایل‌ها در Downloads ذخیره می‌شوند.</div>`; return; }
+  if (state === 'ready' && backupFolderHandle) {
+    el.innerHTML = `<div class="folder-info" style="border-color:var(--success);background:var(--success-bg)">✅ <b>پوشه:</b> <span class="folder-path">📁 ${escapeHtml(backupFolderHandle.name)}</span></div>`;
+  } else if (state === 'need-permission' && backupFolderHandle) {
+    el.innerHTML = `<div class="folder-info" style="border-color:var(--warn);background:var(--warn-bg)">⚠️ <b>پوشه:</b> <span class="folder-path">${escapeHtml(backupFolderHandle.name)}</span> — نیاز به دسترسی مجدد<br><button class="btn-primary" style="padding:4px 10px;font-size:11px;margin-top:6px" onclick="reRequestPermission()">🔓 اجازه</button></div>`;
+  } else {
+    el.innerHTML = `<div class="folder-info">📁 <span class="folder-path">پوشه‌ای انتخاب نشده — فایل‌ها در Downloads می‌روند.</span></div>`;
+  }
+}
+async function chooseBackupFolder() {
+  if (!('showDirectoryPicker' in window)) { showToast('❌ مرورگر پشتیبانی نمی‌کند', 'error'); return; }
+  try { const handle = await window.showDirectoryPicker({ mode: 'readwrite' }); backupFolderHandle = handle; await saveBackupFolderToIDB(handle); renderFolderStatus('ready'); showToast('✓ پوشه: ' + handle.name); }
+  catch (err) { if (err.name !== 'AbortError') { console.error(err); showToast('❌ ' + err.message, 'error'); } }
+}
+async function changeBackupFolder() { await chooseBackupFolder(); }
+async function clearBackupFolder() { backupFolderHandle = null; await deleteBackupFolderFromIDB(); renderFolderStatus('none'); showToast('🗑️ حذف شد', 'warn'); }
+async function reRequestPermission() {
+  if (!backupFolderHandle) return;
+  try { const perm = await backupFolderHandle.requestPermission({ mode: 'readwrite' }); if (perm === 'granted') { renderFolderStatus('ready'); showToast('✓ دسترسی داده شد'); } else showToast('❌ دسترسی داده نشد', 'error'); }
+  catch (err) { showToast('❌ ' + err.message, 'error'); }
+}
+async function saveFile(blob, filename) {
+  if (backupFolderHandle) {
+    try {
+      let perm = await backupFolderHandle.queryPermission({ mode: 'readwrite' });
+      if (perm !== 'granted') perm = await backupFolderHandle.requestPermission({ mode: 'readwrite' });
+      if (perm === 'granted') {
+        const fileHandle = await backupFolderHandle.getFileHandle(filename, { create: true });
+        const writable = await fileHandle.createWritable(); await writable.write(blob); await writable.close();
+        return { ok: true, location: 'folder', name: filename };
+      }
+    } catch (err) { console.warn('saveFile folder fallback:', err); }
+  }
+  return await downloadBlob(blob, filename);
+}
+function downloadBlob(blob, filename) {
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none'; a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+    return { ok: true, location: 'download', name: filename };
+  } catch (err) {
+    console.error('downloadBlob:', err);
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const a = document.createElement('a'); a.href = reader.result; a.download = filename;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { try { document.body.removeChild(a); } catch(e){} }, 1000);
+      };
+      reader.readAsDataURL(blob);
+      return { ok: true, location: 'download', name: filename };
+    } catch (err2) { return { ok: false, error: err2.message }; }
+  }
+}
+
+// ===================================================================
+// ============ کارفرماها ============
+// ===================================================================
+function getEmployersMap() { return DB.getObj('employers'); }
+function setEmployersMap(m) { DB.setObj('employers', m); }
+function getEmployersOfProject(proj) { return (getEmployersMap()[proj] || []); }
+function addEmployerToProject(proj, emp) {
+  HISTORY.push(); const m = getEmployersMap();
+  if (!m[proj]) m[proj] = [];
+  if (!m[proj].includes(emp)) m[proj].push(emp);
+  setEmployersMap(m); autoBackup();
+}
+function removeEmployerFromProject(proj, emp) {
+  HISTORY.push(); const m = getEmployersMap();
+  if (m[proj]) { m[proj] = m[proj].filter(x => x !== emp); if (!m[proj].length) delete m[proj]; setEmployersMap(m); }
+  autoBackup();
+}
+function removeProjectEmployers(proj) { const m = getEmployersMap(); delete m[proj]; setEmployersMap(m); }
+function getAllEmployers() { const m = getEmployersMap(); const set = new Set(); Object.values(m).forEach(arr => arr.forEach(e => set.add(e))); return [...set]; }
+
+// ===================================================================
+// ============ تأیید ============
+// ===================================================================
+let confirmCallback = null;
+function showConfirm(title, msg, cb) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  confirmCallback = cb;
+  document.getElementById('confirmBg').classList.remove('hidden');
+}
+document.getElementById('confirmYes').onclick = () => { document.getElementById('confirmBg').classList.add('hidden'); if (confirmCallback) { const c = confirmCallback; confirmCallback = null; c(); } };
+document.getElementById('confirmNo').onclick = () => { document.getElementById('confirmBg').classList.add('hidden'); confirmCallback = null; };
+
+// ===================================================================
+// ============ قفل ============
+// ===================================================================
+function checkLock() { if (DB.getStr('pass')) document.getElementById('lockScreen').classList.remove('hidden'); }
+function tryUnlock() {
+  if (lockPass.value === DB.getStr('pass')) document.getElementById('lockScreen').classList.add('hidden');
+  else lockErr.textContent = 'رمز اشتباه است';
+}
+function setPassword() {
+  const v = setPass.value;
+  if (v) DB.setStr('pass', v); else localStorage.removeItem('hesabyar_pass');
+  setPass.value = ''; alert(v ? 'رمز فعال شد' : 'رمز غیرفعال شد');
+}
+
+// ===================================================================
+// ============ تب‌ها ============
+// ===================================================================
+function switchTab(t) {
+  ['finance','attendance','salary','overtime','reports','manage'].forEach(x =>
+    document.getElementById('tab-' + x).classList.toggle('hidden', x !== t));
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === t));
+  if (t === 'manage') { renderManage(); renderStorageInfo(); loadBackupFolder(); }
+  if (t === 'finance' || t === 'attendance' || t === 'salary' || t === 'overtime') {
+    refreshDropdowns();
+    if (t === 'finance') renderFinance();
+    if (t === 'attendance') renderAttendance();
+    if (t === 'salary') renderSalary();
+    if (t === 'overtime') renderOvertime();
+  }
+  if (t === 'reports') initReports();
+}
+
+// ===================================================================
+// ============ dropdowns ============
+// ===================================================================
+function refreshDropdowns() {
+  const emps = DB.get('employees'), projs = DB.get('projects');
+  const fill = (id, items, ph) => {
+    const el = document.getElementById(id); if (!el) return;
+    const cur = el.value;
+    el.innerHTML = `<option value="">${ph}</option>` + items.map(x => `<option>${x}</option>`).join('');
+    if (items.includes(cur)) el.value = cur;
+  };
+  fill('fProject', projs, '— پروژه —');
+  fill('aEmployee', emps, '— کارمند —');
+  fill('aProject', projs, '— پروژه —');
+  fill('filterProject', projs, 'همه پروژه‌ها');
+  fill('filterEmp', emps, 'همه کارمندان');
+  fill('filterProjAtt', projs, 'همه پروژه‌ها');
+  fill('repProject', projs, 'همه پروژه‌ها');
+  fill('sEmployee', emps, '— کارمند —');
+  fill('filterSalEmp', emps, 'همه کارمندان');
+  fill('oEmployee', emps, '— کارمند —');
+  fill('oProject', projs, '— پروژه (اختیاری) —');
+  fill('filterOtEmp', emps, 'همه کارمندان');
+  fill('filterOtProject', projs, 'همه پروژه‌ها');
+  const allEmps = getAllEmployers();
+  const ef = document.getElementById('filterEmployer');
+  if (ef) {
+    const curEf = ef.value;
+    ef.innerHTML = '<option value="">همه کارفرماها</option>' + allEmps.map(x => `<option>${x}</option>`).join('');
+    if (allEmps.includes(curEf)) ef.value = curEf;
+  }
+  if (fProject && fProject.value) onProjectChange();
+}
+function onProjectChange() {
+  const proj = fProject.value;
+  const emps = proj ? getEmployersOfProject(proj) : [];
+  const el = document.getElementById('fEmployer'); if (!el) return;
+  el.innerHTML = '<option value="">— کارفرما —</option>' + emps.map(x => `<option>${x}</option>`).join('');
+  if (proj && !emps.length) el.innerHTML = '<option value="">— کارفرما (ندارد) —</option>';
+}
+function onOvertimeEmployeeChange() {
+  const emp = oEmployee.value;
+  if (!emp) { oRate.value = ''; oTotal.value = ''; return; }
+  const setting = getEmpSetting(emp);
+  const rate = setting.overtimeRate || 0;
+  oRate.value = enToFa(rate.toLocaleString('en-US'));
+  calculateOvertimeTotal();
+}
+function calculateOvertimeTotal() {
+  const rate = parseFloat(faToEn(oRate.value).replace(/,/g, '')) || 0;
+  const hours = parseFloat(faToEn(oHours.value).replace(/,/g, '')) || 0;
+  const total = rate * hours;
+  oTotal.value = total > 0 ? enToFa(Math.round(total).toLocaleString('en-US')) : '';
+}
+function getMonths() {
+  const all = [...DB.get('finance'), ...DB.get('attendance'), ...DB.get('salary'), ...DB.get('overtime')];
+  const set = new Set();
+  all.forEach(x => { const j = normalizeDate(x.date); if (j) { const m = j.slice(0,7); if (m.length === 7) set.add(m); } });
+  return [...set].sort().reverse();
+}
+function initReports() {
+  refreshDropdowns();
+  const months = getMonths();
+  const rm = document.getElementById('repMonth');
+  if (rm) rm.innerHTML = '<option value="">— ماه —</option>' + months.map(m => `<option>${m}</option>`).join('');
+}
+
+// ===================================================================
+// ============ تاریخ خودکار ============
+// ===================================================================
+function attachDateFormatter(el) {
+  if (!el) return;
+  el.addEventListener('input', () => {
+    let v = faToEn(el.value).replace(/[^\d]/g, '');
+    if (v.length > 8) v = v.slice(0,8);
+    let out = '';
+    if (v.length <= 4) out = v;
+    else if (v.length <= 6) out = v.slice(0,4) + '/' + v.slice(4);
+    else out = v.slice(0,4) + '/' + v.slice(4,6) + '/' + v.slice(6);
+    el.value = enToFa(out);
+  });
+  el.addEventListener('blur', () => { const d = parseDate(el.value); if (d) el.value = enToFa(d); });
+}
+['fDate','filterFrom','filterTo','aDate','filterFromAtt','filterToAtt','sDate','filterSalFrom','filterSalTo','oDate','filterOtFrom','filterOtTo'].forEach(id => attachDateFormatter(document.getElementById(id)));
+
+// ===================================================================
+// ============ جداکننده اعداد ============
+// ===================================================================
+function attachAmountFormatter(el, allowDecimal = false) {
+  if (!el) return;
+  if (el._amtFormatted) return;
+  el._amtFormatted = true;
+  el.addEventListener('input', () => {
+    let v = faToEn(el.value).replace(/[^\d.]/g, '');
+    const parts = v.split('.');
+    if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
+    let [intPart, decPart] = v.split('.');
+    intPart = intPart.replace(/^0+(?=\d)/, '');
+    if (!allowDecimal) decPart = undefined;
+    const formatted = (intPart || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    el.value = decPart !== undefined && v.includes('.') ? enToFa(formatted + '.' + decPart) : enToFa(formatted);
+    if (el.id === 'oHours') calculateOvertimeTotal();
+  });
+  el.addEventListener('blur', () => {
+    let v = faToEn(el.value).replace(/,/g, '');
+    if (!v) return;
+    const num = parseFloat(v);
+    if (isNaN(num)) { el.value = ''; return; }
+    if (allowDecimal) el.value = enToFa(num.toString());
+    else el.value = enToFa(Math.round(num).toLocaleString('en-US'));
+  });
+}
+attachAmountFormatter(document.getElementById('fAmount'), false);
+attachAmountFormatter(document.getElementById('aDays'), true);
+attachAmountFormatter(document.getElementById('sAmount'), false);
+attachAmountFormatter(document.getElementById('oHours'), true);
+attachAmountFormatter(document.getElementById('oRate'), false);
+attachAmountFormatter(document.getElementById('oTotal'), false);
+function readNum(el) { if (!el) return 0; return parseFloat(faToEn(el.value).replace(/,/g, '')) || 0; }
+
+// ===================================================================
+// ============ autocomplete ============
+// ===================================================================
+function attachAutocomplete(inputEl, sourceFn, minChars = 1) {
+  if (!inputEl) return;
+  const wrap = inputEl.closest('.autocomplete-wrap'); if (!wrap) return;
+  let listEl = wrap.querySelector('.autocomplete-list');
+  if (!listEl) { listEl = document.createElement('div'); listEl.className = 'autocomplete-list'; wrap.appendChild(listEl); }
+  let items = []; let activeIdx = -1;
+  function show() {
+    const q = faToEn(inputEl.value).trim().toLowerCase();
+    if (!q || q.length < minChars) { listEl.classList.remove('show'); return; }
+    const source = sourceFn(); const seen = new Set(); items = [];
+    source.forEach(s => { if (!s) return; const sl = s.toLowerCase(); if (sl.includes(q) && !seen.has(sl)) { seen.add(sl); items.push(s); } });
+    items.sort((a, b) => { const as = a.toLowerCase().startsWith(q) ? 0 : 1; const bs = b.toLowerCase().startsWith(q) ? 0 : 1; return as - bs; });
+    items = items.slice(0, 15);
+    if (!items.length) { listEl.classList.remove('show'); return; }
+    listEl.innerHTML = items.map((it, i) => {
+      const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      const hl = it.replace(re, '<mark>$1</mark>');
+      return `<div class="autocomplete-item${i===activeIdx?' active':''}" data-idx="${i}">${hl}</div>`;
+    }).join('');
+    listEl.classList.add('show');
+    listEl.querySelectorAll('.autocomplete-item').forEach(el => {
+      el.addEventListener('mousedown', (e) => { e.preventDefault(); inputEl.value = items[parseInt(el.dataset.idx)]; listEl.classList.remove('show'); activeIdx = -1; });
+    });
+  }
+  inputEl.addEventListener('input', () => { activeIdx = -1; show(); });
+  inputEl.addEventListener('focus', () => { if (inputEl.value.trim()) show(); });
+  inputEl.addEventListener('blur', () => setTimeout(() => listEl.classList.remove('show'), 150));
+  inputEl.addEventListener('keydown', (e) => {
+    if (!listEl.classList.contains('show')) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = Math.min(activeIdx+1, items.length-1); show(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = Math.max(activeIdx-1, 0); show(); }
+    else if (e.key === 'Enter') { if (activeIdx >= 0 && items[activeIdx]) { e.preventDefault(); inputEl.value = items[activeIdx]; listEl.classList.remove('show'); activeIdx = -1; } }
+    else if (e.key === 'Escape') { listEl.classList.remove('show'); activeIdx = -1; }
+  });
+}
+function getAccountSource() {
+  return [...new Set([
+    ...DB.get('finance').map(x => x.from).filter(Boolean),
+    ...DB.get('finance').map(x => x.to).filter(Boolean),
+    ...DB.get('salary').map(x => x.account).filter(Boolean),
+    ...DB.get('employees'), ...DB.get('projects'), ...getAllEmployers()
+  ])];
+}
+function getDescSource() {
+  return [...new Set([...DB.get('finance').map(x => x.desc).filter(Boolean), ...DB.get('salary').map(x => x.desc).filter(Boolean)])];
+}
+attachAutocomplete(document.getElementById('fFrom'), getAccountSource, 1);
+attachAutocomplete(document.getElementById('fTo'), getAccountSource, 1);
+attachAutocomplete(document.getElementById('fDesc'), getDescSource, 1);
+attachAutocomplete(document.getElementById('sAccount'), getAccountSource, 1);
+
+function showErr(el, msg) { if (!el) return; el.textContent = msg; el.classList.add('show'); el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400); }
+function hideErr(el) { if (el) el.classList.remove('show'); }
+
+// ===================================================================
+// ============ فیلترها ============
+// ===================================================================
+function hasActiveFinanceFilters() {
+  return !!(filterType.value || filterProject.value || filterEmployer.value ||
+    parseDate(filterFrom.value) || parseDate(filterTo.value) || filterAccount.value.trim());
+}
+function hasActiveAttFilters() {
+  return !!(filterEmp.value || filterProjAtt.value || parseDate(filterFromAtt.value) || parseDate(filterToAtt.value));
+}
+function resetFinanceFilters() { filterType.value = ''; filterProject.value = ''; filterEmployer.value = ''; filterFrom.value = ''; filterTo.value = ''; filterAccount.value = ''; renderFinance(); }
+function resetAttFilters() { filterEmp.value = ''; filterProjAtt.value = ''; filterFromAtt.value = ''; filterToAtt.value = ''; renderAttendance(); }
+function resetSalaryFilters() { filterSalEmp.value = ''; filterSalType.value = ''; filterSalFrom.value = ''; filterSalTo.value = ''; renderSalary(); }
+function resetOvertimeFilters() { filterOtEmp.value = ''; filterOtProject.value = ''; filterOtFrom.value = ''; filterOtTo.value = ''; renderOvertime(); }
+function updateFilterBadges() {
+  const b1 = document.getElementById('filterActiveBadge'), b2 = document.getElementById('attFilterActiveBadge');
+  if (b1) b1.classList.toggle('hidden', !hasActiveFinanceFilters());
+  if (b2) b2.classList.toggle('hidden', !hasActiveAttFilters());
+}
+
+// ===================================================================
+// ============ رسید ============
+// ===================================================================
+const MAX_RECEIPT_SIZE = 500 * 1024;
+let currentReceiptImage = null;
+function compressImage(file, maxWidth = 900, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxWidth) { h = (maxWidth / w) * h; w = maxWidth; }
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+        let quality2 = quality; let dataUrl = canvas.toDataURL('image/jpeg', quality2);
+        while (dataUrl.length > MAX_RECEIPT_SIZE * 1.37 && quality2 > 0.3) { quality2 -= 0.1; dataUrl = canvas.toDataURL('image/jpeg', quality2); }
+        resolve(dataUrl);
+      };
+      img.onerror = () => reject(new Error('عکس نامعتبر'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('خطا در خواندن'));
+    reader.readAsDataURL(file);
+  });
+}
+function onReceiptImageSelected() {
+  const input = document.getElementById('fReceiptImage'); const file = input.files[0]; if (!file) return;
+  compressImage(file).then(dataUrl => {
+    currentReceiptImage = dataUrl;
+    document.getElementById('receiptPreviewImg').src = dataUrl;
+    document.getElementById('receiptPreviewWrap').classList.remove('hidden');
+    document.getElementById('uploadArea').classList.add('has-file');
+    document.getElementById('uploadAreaText').textContent = '✓ عکس انتخاب شد';
+  }).catch(err => showToast('❌ ' + err.message, 'error'));
+  input.value = '';
+}
+function removeReceiptImage() {
+  currentReceiptImage = null;
+  document.getElementById('receiptPreviewWrap').classList.add('hidden');
+  document.getElementById('uploadArea').classList.remove('has-file');
+  document.getElementById('uploadAreaText').textContent = '📷 کلیک = انتخاب عکس';
+  document.getElementById('fReceiptImage').value = '';
+}
+function viewReceipt(id) {
+  const item = DB.get('finance').find(x => x.id === id); if (!item) return;
+  let html = '<h3>📎 رسید</h3>';
+  if (item.receiptImage) html += `<img src="${item.receiptImage}" alt="رسید">`;
+  if (item.receiptText) html += `<div class="receipt-text-view">${escapeHtml(item.receiptText)}</div>`;
+  if (!item.receiptImage && !item.receiptText) html += '<p class="empty">رسیدی نیست</p>';
+  html += `<div style="margin-top:14px"><button class="btn-gray" onclick="closeReceiptModal()">بستن</button></div>`;
+  document.getElementById('receiptBox').innerHTML = html;
+  document.getElementById('receiptModal').classList.remove('hidden');
+}
+function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); }
+document.getElementById('receiptModal').addEventListener('click', e => { if (e.target.id === 'receiptModal') closeReceiptModal(); });
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+// ===================================================================
+// ============ تم ============
+// ===================================================================
+const THEME_COLORS = [
+  { id: 'blue', name: 'آبی', color: '#1e3a8a', hover: '#152a63', light: '#eef2ff' },
+  { id: 'green', name: 'سبز', color: '#059669', hover: '#047857', light: '#ecfdf5' },
+  { id: 'purple', name: 'بنفش', color: '#7c3aed', hover: '#6d28d9', light: '#f3e8ff' },
+  { id: 'red', name: 'قرمز', color: '#dc2626', hover: '#b91c1c', light: '#fee2e2' },
+  { id: 'orange', name: 'نارنجی', color: '#d97706', hover: '#b45309', light: '#fef3c7' },
+  { id: 'pink', name: 'صورتی', color: '#db2777', hover: '#be185d', light: '#fce7f3' },
+];
+function getThemeSettings() { try { return JSON.parse(localStorage.getItem('hesabyar_theme') || '{}'); } catch { return {}; } }
+function saveThemeSettings(s) { localStorage.setItem('hesabyar_theme', JSON.stringify(s)); }
+function applyTheme() {
+  const s = getThemeSettings();
+  const mode = s.mode || 'light'; const colorId = s.color || 'blue';
+  const colorObj = THEME_COLORS.find(c => c.id === colorId) || THEME_COLORS[0];
+  document.body.classList.toggle('dark', mode === 'dark');
+  const root = document.documentElement;
+  root.style.setProperty('--primary', colorObj.color);
+  root.style.setProperty('--primary-hover', colorObj.hover);
+  root.style.setProperty('--primary-light', mode === 'light' ? colorObj.light : colorObj.color + '33');
+  const ol = document.getElementById('opt-light'), od = document.getElementById('opt-dark');
+  if (ol) ol.classList.toggle('active', mode === 'light');
+  if (od) od.classList.toggle('active', mode === 'dark');
+  const cl = document.getElementById('check-light'), cd = document.getElementById('check-dark');
+  if (cl) cl.textContent = mode === 'light' ? '✓' : '';
+  if (cd) cd.textContent = mode === 'dark' ? '✓' : '';
+  document.querySelectorAll('.color-swatch').forEach(el => el.classList.toggle('active', el.dataset.colorId === colorId));
+}
+function setTheme(mode) { const s = getThemeSettings(); s.mode = mode; saveThemeSettings(s); applyTheme(); showToast(mode === 'dark' ? '🌙 تیره' : '☀️ روشن'); }
+function setThemeColor(colorId) { const s = getThemeSettings(); s.color = colorId; saveThemeSettings(s); applyTheme(); const c = THEME_COLORS.find(x => x.id === colorId); if (c) showToast('🎨 ' + c.name); }
+function toggleThemePanel() { document.getElementById('themePanel').classList.toggle('show'); }
+function closeThemePanel() { document.getElementById('themePanel').classList.remove('show'); }
+function buildColorPicker() {
+  const picker = document.getElementById('colorPicker'); if (!picker) return;
+  picker.innerHTML = THEME_COLORS.map(c => `<div class="color-swatch" data-color-id="${c.id}" style="background:${c.color}" onclick="setThemeColor('${c.id}')" title="${c.name}"></div>`).join('');
+}
+document.addEventListener('click', e => {
+  const tp = document.getElementById('themePanel'), tb = document.querySelector('.theme-btn');
+  if (tp && tp.classList.contains('show') && !tp.contains(e.target) && tb && !tb.contains(e.target)) tp.classList.remove('show');
+  const ep = document.getElementById('exportPanel'), eb = document.querySelector('.btn-export-main');
+  if (ep && ep.classList.contains('show') && !ep.contains(e.target) && eb && !eb.contains(e.target)) ep.classList.remove('show');
+});
+
+// ===================================================================
+// ============ پنل خروجی ============
+// ===================================================================
+function toggleExportPanel() { document.getElementById('exportPanel').classList.toggle('show'); }
+function closeExportPanel() { document.getElementById('exportPanel').classList.remove('show'); }
+function onExportChange() {
+  document.querySelectorAll('#exportSection .export-option, #exportFormat .export-option').forEach(opt => {
+    const radio = opt.querySelector('input[type=radio]');
+    opt.classList.toggle('selected', radio && radio.checked);
+  });
+}
+function getExportSettings() {
+  const section = document.querySelector('input[name="exportSection"]:checked')?.value || 'all';
+  const format = document.querySelector('input[name="exportFormat"]:checked')?.value || 'excel';
+  return { section, format };
+}
+async function doExport() {
+  const { section, format } = getExportSettings();
+  closeExportPanel();
+  if (format === 'excel') await exportExcel(section);
+  else if (format === 'pdf') await exportPDF(section);
+  else if (format === 'json') await exportJSON(section);
+}
+
+// ===================================================================
+// ============ Excel ============
+// ===================================================================
+async function exportExcel(section = 'all') {
+  try {
+    const fin = DB.get('finance') || [], att = DB.get('attendance') || [];
+    const sal = DB.get('salary') || [], ot = DB.get('overtime') || [];
+    let html = '<html dir="rtl"><head><meta charset="UTF-8"><style>td,th{border:1px solid #999;padding:6px;font-family:Tahoma}</style></head><body>';
+    if (section === 'all' || section === 'finance') {
+      html += '<h2>تراکنش‌های مالی</h2><table><tr><th>نوع</th><th>مبلغ</th><th>تاریخ</th><th>پروژه</th><th>کارفرما</th><th>مبدأ</th><th>مقصد</th><th>توضیحات</th><th>یادداشت رسید</th><th>دارای عکس</th></tr>';
+      fin.forEach(x => {
+        const rt = (x.receiptText || '').replace(/[<>&]/g, c => '&#' + c.charCodeAt(0) + ';');
+        const desc = (x.desc||'').replace(/[<>&]/g, c => '&#' + c.charCodeAt(0) + ';');
+        html += `<tr><td>${x.type==='income'?'دریافتی':'پرداختی'}</td><td>${x.amount}</td><td>${normalizeDate(x.date)}</td><td>${x.project||''}</td><td>${x.employer||''}</td><td>${x.from||''}</td><td>${x.to||''}</td><td>${desc}</td><td>${rt}</td><td>${x.receiptImage?'بله':'خیر'}</td></tr>`;
+      });
+      html += '</table>'; if (section === 'all') html += '<br>';
+    }
+    if (section === 'all' || section === 'attendance') {
+      html += '<h2>روزهای کاری</h2><table><tr><th>کارمند</th><th>تاریخ</th><th>پروژه</th><th>روز</th></tr>';
+      att.forEach(x => { html += `<tr><td>${x.employee||''}</td><td>${normalizeDate(x.date)}</td><td>${x.project||''}</td><td>${x.days}</td></tr>`; });
+      html += '</table>'; if (section === 'all') html += '<br>';
+    }
+    if (section === 'all' || section === 'salary') {
+      html += '<h2>پرداخت‌های حقوق</h2><table><tr><th>نوع</th><th>کارمند</th><th>مبلغ</th><th>دوره</th><th>تاریخ</th><th>توضیحات</th><th>حساب</th></tr>';
+      sal.forEach(x => { html += `<tr><td>${x.type==='income'?'دریافتی':'پرداختی'}</td><td>${x.employee||''}</td><td>${x.amount}</td><td>${x.period==='daily'?'روزانه':'ماهانه'}</td><td>${normalizeDate(x.date)}</td><td>${(x.desc||'').replace(/[<>&]/g, c => '&#' + c.charCodeAt(0) + ';')}</td><td>${x.account||''}</td></tr>`; });
+      html += '</table>'; if (section === 'all') html += '<br>';
+    }
+    if (section === 'all' || section === 'overtime') {
+      html += '<h2>اضافه‌کاری</h2><table><tr><th>کارمند</th><th>تاریخ</th><th>ساعت</th><th>نرخ ساعتی</th><th>جمع</th><th>پروژه</th><th>توضیحات</th></tr>';
+      ot.forEach(x => { html += `<tr><td>${x.employee||''}</td><td>${normalizeDate(x.date)}</td><td>${x.hours}</td><td>${x.rate}</td><td>${x.total}</td><td>${x.project||''}</td><td>${(x.desc||'').replace(/[<>&]/g, c => '&#' + c.charCodeAt(0) + ';')}</td></tr>`; });
+      html += '</table>';
+    }
+    html += '</body></html>';
+    const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    const labels = { all: 'کامل', finance: 'مالی', attendance: 'حضور', salary: 'حقوق', overtime: 'اضافه‌کاری' };
+    const filename = `hesabyar_${labels[section]}_${todayJalali().replace(/\//g,'-')}.xls`;
+    const result = await saveFile(blob, filename);
+    if (result.ok) {
+      const loc = result.location === 'folder' ? `📁 ${backupFolderHandle.name}/${filename}` : `📥 Downloads/${filename}`;
+      showToast('📊 Excel ذخیره شد: ' + loc);
+    } else showToast('❌ خطا: ' + (result.error || 'نامشخص'), 'error');
+  } catch (err) { console.error('Excel:', err); showToast('❌ خطا: ' + err.message, 'error'); }
+}
+
+// ===================================================================
+// ============ PDF ============
+// ===================================================================
+async function exportPDF(section = 'all') {
+  try {
+    if (!window.jspdf || !window.html2canvas) { showToast('❌ کتابخانه PDF لود نشده', 'error'); return; }
+    showToast('⏳ در حال ساخت PDF...');
+    const tempDiv = document.createElement('div');
+    tempDiv.style.cssText = 'position:fixed;top:-9999px;left:0;width:1000px;background:#fff;color:#000;padding:30px;font-family:Tahoma,Arial,sans-serif;direction:rtl;';
+    tempDiv.innerHTML = buildPDFContent(section);
+    document.body.appendChild(tempDiv);
+    await new Promise(r => setTimeout(r, 200));
+    const canvas = await window.html2canvas(tempDiv, { scale: 2, backgroundColor: '#fff', useCORS: true });
+    document.body.removeChild(tempDiv);
+    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: canvas.width > canvas.height ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+    const pdfWidth = pdf.internal.pageSize.getWidth(); const pdfHeight = pdf.internal.pageSize.getHeight();
+    const imgWidth = pdfWidth - 10; const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    let heightLeft = imgHeight; let position = 5;
+    pdf.addImage(imgData, 'JPEG', 5, position, imgWidth, imgHeight);
+    heightLeft -= (pdfHeight - 10);
+    while (heightLeft > 0) { pdf.addPage(); position = heightLeft - imgHeight + 5; pdf.addImage(imgData, 'JPEG', 5, position, imgWidth, imgHeight); heightLeft -= (pdfHeight - 10); }
+    const blob = pdf.output('blob');
+    const labels = { all: 'کامل', finance: 'مالی', attendance: 'حضور', salary: 'حقوق', overtime: 'اضافه‌کاری' };
+    const filename = `hesabyar_${labels[section]}_${todayJalali().replace(/\//g,'-')}.pdf`;
+    const result = await saveFile(blob, filename);
+    if (result.ok) showToast('📄 PDF ذخیره شد'); else showToast('❌ خطا', 'error');
+  } catch (err) { console.error('PDF:', err); showToast('❌ ' + err.message, 'error'); }
+}
+function buildPDFContent(section) {
+  const fin = DB.get('finance') || [], att = DB.get('attendance') || [];
+  const sal = DB.get('salary') || [], ot = DB.get('overtime') || [];
+  const date = todayJalali();
+  let html = `<h1 style="text-align:center;color:#1e3a8a;font-size:22px;margin:0 0 8px">📊 حسابیار</h1><p style="text-align:center;color:#666;font-size:12px;margin:0 0 20px">تاریخ: ${date}</p>`;
+  if (section === 'all' || section === 'finance') {
+    const inc = fin.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+    const exp = fin.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+    html += `<h2 style="color:#1e3a8a;font-size:16px;margin:20px 0 10px;border-bottom:2px solid #1e3a8a;padding-bottom:6px">💰 تراکنش‌های مالی (${fin.length})</h2>`;
+    html += `<div style="display:flex;gap:10px;margin-bottom:12px;font-size:12px"><div style="flex:1;background:#d1fae5;padding:8px;border-radius:6px;text-align:center"><b>دریافتی:</b> ${inc.toLocaleString()}</div><div style="flex:1;background:#fee2e2;padding:8px;border-radius:6px;text-align:center"><b>پرداختی:</b> ${exp.toLocaleString()}</div><div style="flex:1;background:#eef2ff;padding:8px;border-radius:6px;text-align:center"><b>مانده:</b> ${(inc-exp).toLocaleString()}</div></div>`;
+    if (fin.length) {
+      html += '<table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px"><thead><tr style="background:#f1f5f9"><th style="border:1px solid #999;padding:5px">#</th><th style="border:1px solid #999;padding:5px">نوع</th><th style="border:1px solid #999;padding:5px">مبلغ</th><th style="border:1px solid #999;padding:5px">تاریخ</th><th style="border:1px solid #999;padding:5px">پروژه</th><th style="border:1px solid #999;padding:5px">کارفرما</th><th style="border:1px solid #999;padding:5px">مبدأ</th><th style="border:1px solid #999;padding:5px">مقصد</th><th style="border:1px solid #999;padding:5px">توضیحات</th></tr></thead><tbody>';
+      fin.forEach((x, i) => { html += `<tr><td style="border:1px solid #999;padding:5px;text-align:center">${i+1}</td><td style="border:1px solid #999;padding:5px;text-align:center">${x.type==='income'?'دریافتی':'پرداختی'}</td><td style="border:1px solid #999;padding:5px;text-align:center;font-weight:bold">${Number(x.amount).toLocaleString()}</td><td style="border:1px solid #999;padding:5px;text-align:center">${normalizeDate(x.date)}</td><td style="border:1px solid #999;padding:5px;text-align:center">${x.project||''}</td><td style="border:1px solid #999;padding:5px;text-align:center">${x.employer||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center">${x.from||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center">${x.to||'-'}</td><td style="border:1px solid #999;padding:5px;text-align:center">${(x.desc||'-').replace(/[<>&]/g, c => '&#' + c.charCodeAt(0) + ';')}</td></tr>`; });
+      html += '</tbody></table>';
+    }
+  }
+  if (section === 'all' || section === 'attendance') {
+    const totalDays = att.reduce((s,x)=>s+x.days,0);
+    html += `<h2 style="color:#1e3a8a;font-size:16px;margin:20px 0 10px;border-bottom:2px solid #1e3a8a;padding-bottom:6px">👷 روزهای کاری (${att.length})</h2>`;
+    html += `<div style="background:#eef2ff;padding:8px;border-radius:6px;text-align:center;font-size:12px;margin-bottom:12px"><b>جمع روزها:</b> ${totalDays}</div>`;
+    if (att.length) {
+      const sums = {}; att.forEach(x => sums[x.employee] = (sums[x.employee]||0) + x.days);
+      html += '<table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:15px"><tr style="background:#f1f5f9"><th style="border:1px solid #999;padding:5px">کارمند</th><th style="border:1px solid #999;padding:5px">جمع</th></tr>';
+      Object.entries(sums).sort((a,b)=>b[1]-a[1]).forEach(([e,d]) => html += `<tr><td style="border:1px solid #999;padding:5px;text-align:center">${e}</td><td style="border:1px solid #999;padding:5px;text-align:center;font-weight:bold">${d}</td></tr>`);
+      html += '</table>';
+    }
+  }
+  if (section === 'all' || section === 'salary') {
+    const paid = sal.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+    const rec = sal.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+    const otTotal = ot.reduce((s,x)=>s+x.total,0);
+    const grand = paid + otTotal;
+    html += `<h2 style="color:#1e3a8a;font-size:16px;margin:20px 0 10px;border-bottom:2px solid #1e3a8a;padding-bottom:6px">💼 پرداخت‌های حقوق (${sal.length})</h2>`;
+    html += `<div style="display:flex;gap:8px;margin-bottom:12px;font-size:12px;flex-wrap:wrap"><div style="flex:1;background:#fee2e2;padding:8px;border-radius:6px;text-align:center;min-width:120px"><b>پرداختی حقوق:</b> ${paid.toLocaleString()}</div><div style="flex:1;background:#d1fae5;padding:8px;border-radius:6px;text-align:center;min-width:120px"><b>دریافتی حقوق:</b> ${rec.toLocaleString()}</div><div style="flex:1;background:#ffedd5;padding:8px;border-radius:6px;text-align:center;min-width:120px"><b>اضافه‌کار:</b> ${otTotal.toLocaleString()}</div><div style="flex:1;background:#eef2ff;padding:8px;border-radius:6px;text-align:center;min-width:120px"><b>جمع کل:</b> ${grand.toLocaleString()}</div></div>`;
+    if (sal.length) {
+      html += '<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#f1f5f9"><th style="border:1px solid #999;padding:5px">نوع</th><th style="border:1px solid #999;padding:5px">کارمند</th><th style="border:1px solid #999;padding:5px">مبلغ</th><th style="border:1px solid #999;padding:5px">دوره</th><th style="border:1px solid #999;padding:5px">تاریخ</th><th style="border:1px solid #999;padding:5px">توضیحات</th></tr></thead><tbody>';
+      sal.forEach(x => { html += `<tr><td style="border:1px solid #999;padding:5px;text-align:center">${x.type==='income'?'دریافتی':'پرداختی'}</td><td style="border:1px solid #999;padding:5px;text-align:center">${x.employee||''}</td><td style="border:1px solid #999;padding:5px;text-align:center;font-weight:bold">${Number(x.amount).toLocaleString()}</td><td style="border:1px solid #999;padding:5px;text-align:center">${x.period==='daily'?'روزانه':'ماهانه'}</td><td style="border:1px solid #999;padding:5px;text-align:center">${normalizeDate(x.date)}</td><td style="border:1px solid #999;padding:5px;text-align:center">${(x.desc||'-').replace(/[<>&]/g, c => '&#' + c.charCodeAt(0) + ';')}</td></tr>`; });
+      html += '</tbody></table>';
+    }
+  }
+  if (section === 'all' || section === 'overtime') {
+    const totalHours = ot.reduce((s,x)=>s+x.hours,0);
+    const totalMoney = ot.reduce((s,x)=>s+x.total,0);
+    html += `<h2 style="color:#1e3a8a;font-size:16px;margin:20px 0 10px;border-bottom:2px solid #1e3a8a;padding-bottom:6px">⏰ اضافه‌کاری (${ot.length})</h2>`;
+    html += `<div style="display:flex;gap:10px;margin-bottom:12px;font-size:12px"><div style="flex:1;background:#ffedd5;padding:8px;border-radius:6px;text-align:center"><b>جمع ساعات:</b> ${totalHours}</div><div style="flex:1;background:#ffedd5;padding:8px;border-radius:6px;text-align:center"><b>جمع مبلغ:</b> ${totalMoney.toLocaleString()}</div></div>`;
+    if (ot.length) {
+      html += '<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#f1f5f9"><th style="border:1px solid #999;padding:5px">کارمند</th><th style="border:1px solid #999;padding:5px">تاریخ</th><th style="border:1px solid #999;padding:5px">ساعت</th><th style="border:1px solid #999;padding:5px">نرخ</th><th style="border:1px solid #999;padding:5px">جمع</th><th style="border:1px solid #999;padding:5px">پروژه</th></tr></thead><tbody>';
+      ot.forEach(x => { html += `<tr><td style="border:1px solid #999;padding:5px;text-align:center">${x.employee||''}</td><td style="border:1px solid #999;padding:5px;text-align:center">${normalizeDate(x.date)}</td><td style="border:1px solid #999;padding:5px;text-align:center">${x.hours}</td><td style="border:1px solid #999;padding:5px;text-align:center">${Number(x.rate).toLocaleString()}</td><td style="border:1px solid #999;padding:5px;text-align:center;font-weight:bold">${Number(x.total).toLocaleString()}</td><td style="border:1px solid #999;padding:5px;text-align:center">${x.project||'-'}</td></tr>`; });
+      html += '</tbody></table>';
+    }
+  }
+  return html;
+}
+
+// ===================================================================
+// ============ JSON ============
+// ===================================================================
+async function exportJSON(section = 'all') {
+  try {
+    const data = { exportedAt: new Date().toISOString(), exportDate: todayJalali(), section, version: '3.0' };
+    if (section === 'all' || section === 'finance') data.finance = DB.get('finance') || [];
+    if (section === 'all' || section === 'attendance') data.attendance = DB.get('attendance') || [];
+    if (section === 'all' || section === 'salary') data.salary = DB.get('salary') || [];
+    if (section === 'all' || section === 'overtime') data.overtime = DB.get('overtime') || [];
+    if (section === 'all') {
+      data.employees = DB.get('employees') || []; data.projects = DB.get('projects') || [];
+      data.employers = getEmployersMap(); data.empSettings = getEmpSettings();
+      data.theme = getThemeSettings();
+    }
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const labels = { all: 'کامل', finance: 'مالی', attendance: 'حضور', salary: 'حقوق', overtime: 'اضافه‌کاری' };
+    const filename = `hesabyar_${labels[section]}_${todayJalali().replace(/\//g,'-')}.json`;
+    const result = await saveFile(blob, filename);
+    if (result.ok) showToast('💾 JSON ذخیره شد'); else showToast('❌ خطا', 'error');
+  } catch (err) { showToast('❌ ' + err.message, 'error'); }
+}
+
+// ===================================================================
+// ============ پشتیبان ===================================================================
+// ===================================================================
+async function backupJSON() {
+  try {
+    const data = {
+      finance: DB.get('finance') || [], attendance: DB.get('attendance') || [],
+      salary: DB.get('salary') || [], overtime: DB.get('overtime') || [],
+      employees: DB.get('employees') || [], projects: DB.get('projects') || [],
+      employers: getEmployersMap(), empSettings: getEmpSettings(),
+      theme: getThemeSettings(), exportedAt: new Date().toISOString(), version: '3.0'
+    };
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const filename = `hesabyar_backup_${todayJalali().replace(/\//g,'-')}.json`;
+    const result = await saveFile(blob, filename);
+    const counts = { 'مالی': (data.finance||[]).length, 'حضور': (data.attendance||[]).length, 'حقوق': (data.salary||[]).length, 'اضافه‌کار': (data.overtime||[]).length };
+    const summary = Object.entries(counts).map(([k,v]) => k+':'+v).join(' | ');
+    if (result.ok) {
+      const loc = result.location === 'folder' ? `📁 ${backupFolderHandle.name}` : '📥 Downloads';
+      showToast(`💾 پشتیبان ذخیره شد در ${loc}\n${summary}`);
+    } else showToast('❌ خطا', 'error');
+  } catch (err) { console.error('Backup:', err); showToast('❌ ' + err.message, 'error'); }
+}
+
+// ===================================================================
+// ============ بازیابی ===================================================================
+// ===================================================================
+function restoreJSON() { try { const fi = document.getElementById('fileInput'); fi.value = ''; fi.click(); } catch (err) { showToast('❌ ' + err.message, 'error'); } }
+document.getElementById('fileInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (typeof d !== 'object' || d === null) throw new Error('ساختار نامعتبر');
+      const summary = [
+        'مالی: ' + ((d.finance||[]).length), 'حضور: ' + ((d.attendance||[]).length),
+        'حقوق: ' + ((d.salary||[]).length), 'اضافه‌کار: ' + ((d.overtime||[]).length),
+        'کارمند: ' + ((d.employees||[]).length), 'پروژه: ' + ((d.projects||[]).length)
+      ].join(' | ');
+      showConfirm('بازیابی', 'فایل شامل:\n' + summary + '\n\nادامه؟', () => {
+        try {
+          HISTORY.push();
+          ['finance','attendance','salary','overtime','employees','projects'].forEach(k => {
+            if (d[k] && Array.isArray(d[k])) DB.set(k, d[k]);
+          });
+          if (d.employers && typeof d.employers === 'object') setEmployersMap(d.employers);
+          if (d.empSettings && typeof d.empSettings === 'object') setEmpSettings(d.empSettings);
+          if (d.theme && typeof d.theme === 'object') saveThemeSettings(d.theme);
+          refreshDropdowns(); renderFinance(); renderAttendance(); renderSalary(); renderOvertime(); renderManage(); renderStorageInfo(); applyTheme();
+          showToast('✓ بازیابی انجام شد');
+        } catch (err) { console.error('Apply:', err); showToast('❌ ' + err.message, 'error'); }
+      });
+    } catch (err) { showToast('❌ فایل نامعتبر: ' + err.message, 'error'); }
+  };
+  r.readAsText(f);
+});
+function clearAll() {
+  showConfirm('پاکسازی', 'همه داده‌ها پاک شوند؟', () => {
+    showConfirm('تأیید نهایی', 'مطمئنی؟ برگشت‌پذیر نیست!', () => {
+      HISTORY.push();
+      ['finance','attendance','salary','overtime','employees','projects','employers','emp_settings'].forEach(k => localStorage.removeItem('hesabyar_' + k));
+      refreshDropdowns(); renderFinance(); renderAttendance(); renderSalary(); renderOvertime(); renderManage(); renderStorageInfo();
+      showToast('🗑️ پاک شد', 'warn');
+    });
+  });
+}
+
+// ===================================================================
+// ============ مالی ===================================================================
+// ===================================================================
+function addFinance() {
+  const errEl = document.getElementById('fErr'); hideErr(errEl);
+  const type = fType.value, amount = readNum(fAmount);
+  const dateParsed = parseDate(fDate.value);
+  const project = fProject.value, employer = fEmployer.value;
+  const from = fFrom.value.trim(), to = fTo.value.trim(), desc = fDesc.value.trim();
+  const receiptText = fReceiptText.value.trim(), receiptImage = currentReceiptImage;
+  if (!amount || amount <= 0) return showErr(errEl, '❌ مبلغ نامعتبر');
+  if (!dateParsed) return showErr(errEl, '❌ تاریخ نامعتبر. مثال: ۱۴۰۳/۰۹/۱۵');
+  if (!project) return showErr(errEl, '❌ پروژه لازم است');
+  HISTORY.push();
+  const newId = Date.now();
+  DB.add('finance', { id: newId, type, amount, date: dateParsed, project, employer, from, to, desc, receiptImage, receiptText });
+  setLastUsedDate(dateParsed);
+  fAmount.value = ''; fDesc.value = ''; fFrom.value = ''; fTo.value = '';
+  fReceiptText.value = ''; removeReceiptImage();
+  fDate.value = enToFa(dateParsed);
+  refreshDropdowns(); renderFinance(); updateSummaries();
+  showToast('✓ تراکنش ثبت شد');
+  const btn = document.getElementById('btnAddFinance');
+  btn.classList.add('saved-btn'); btn.textContent = '✓';
+  setTimeout(() => { btn.classList.remove('saved-btn'); btn.textContent = 'ثبت'; }, 800);
+  setTimeout(() => {
+    const row = document.querySelector(`#financeTable tr[data-id="${newId}"]`);
+    if (row) { row.classList.add('flash-row'); row.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }, 80);
+}
+function deleteFinance(id) {
+  showConfirm('حذف', 'این تراکنش حذف شود؟', () => {
+    HISTORY.push(); DB.removeById('finance', id); renderFinance(); updateSummaries();
+    showToast('🗑️ حذف شد', 'warn');
+  });
+}
+function filteredFinance() {
+  let arr = DB.get('finance');
+  const t = filterType.value, p = filterProject.value, e = filterEmployer.value;
+  const from = parseDate(filterFrom.value), to = parseDate(filterTo.value);
+  const acc = filterAccount.value.trim().toLowerCase();
+  return arr.filter(x => {
+    const d = normalizeDate(x.date);
+    const accMatch = !acc || (x.from||'').toLowerCase().includes(acc) || (x.to||'').toLowerCase().includes(acc);
+    return (!t || x.type === t) && (!p || x.project === p) && (!e || x.employer === e) &&
+      (!from || d >= from) && (!to || d <= to) && accMatch;
+  });
+}
+function renderFinance() {
+  const arr = filteredFinance().slice().reverse();
+  const fc = document.getElementById('finCount'); if (fc) fc.textContent = arr.length;
+  const tbody = document.querySelector('#financeTable tbody'); if (!tbody) return;
+  tbody.innerHTML = arr.length ? '' : '<tr><td colspan="10" class="empty">تراکنشی نیست</td></tr>';
+  arr.forEach((x, i) => {
+    let receiptCell = '-';
+    if (x.receiptImage && x.receiptText) receiptCell = `<img class="receipt-thumb" src="${x.receiptImage}" onclick="viewReceipt(${x.id})"><span class="receipt-text-icon" onclick="viewReceipt(${x.id})">📝</span>`;
+    else if (x.receiptImage) receiptCell = `<img class="receipt-thumb" src="${x.receiptImage}" onclick="viewReceipt(${x.id})">`;
+    else if (x.receiptText) receiptCell = `<span class="receipt-text-icon" onclick="viewReceipt(${x.id})">📝</span>`;
+    tbody.innerHTML += `<tr data-id="${x.id}">
+      <td>${arr.length - i}</td>
+      <td><span class="badge ${x.type==='income'?'in':'out'}">${x.type==='income'?'دریافتی':'پرداختی'}</span></td>
+      <td style="font-weight:bold;color:${x.type==='income'?'var(--success)':'var(--danger)'}">${Number(x.amount).toLocaleString()}</td>
+      <td>${normalizeDate(x.date)}</td>
+      <td>${x.project}</td>
+      <td>${x.employer ? `<span class="badge emp">${x.employer}</span>` : '-'}</td>
+      <td>${x.from || '-'}</td>
+      <td>${x.to || '-'}</td>
+      <td>${receiptCell}</td>
+      <td style="white-space:nowrap"><button class="btn-edit" onclick="openEditFinance(${x.id})">✏️</button><button class="btn-danger" onclick="deleteFinance(${x.id})">🗑️</button></td>
+    </tr>`;
+  });
+  updateFilterBadges();
+}
+function updateSummaries() {
+  const all = DB.get('finance');
+  const inc = all.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+  const exp = all.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+  sIncome.textContent = inc.toLocaleString();
+  sExpense.textContent = exp.toLocaleString();
+  sBalance.textContent = (inc-exp).toLocaleString();
+}
+function openEditFinance(id) {
+  const item = DB.get('finance').find(x => x.id === id); if (!item) return;
+  const projs = DB.get('projects'); const empsOfProj = getEmployersOfProject(item.project);
+  const html = `<h3>✏️ ویرایش</h3>
+    <div class="field"><label>نوع</label><select id="ed_fType"><option value="income"${item.type==='income'?' selected':''}>دریافتی</option><option value="expense"${item.type==='expense'?' selected':''}>پرداختی</option></select></div>
+    <div class="field"><label>مبلغ</label><input id="ed_fAmount" class="amount-input" type="text" value="${enToFa(Number(item.amount).toLocaleString('en-US'))}"></div>
+    <div class="field"><label>تاریخ</label><input id="ed_fDate" class="date-input" type="text" maxlength="10" value="${enToFa(item.date)}"></div>
+    <div class="field"><label>پروژه</label><select id="ed_fProject" onchange="onEditProjectChange()">${projs.map(p => `<option${p===item.project?' selected':''}>${p}</option>`).join('')}</select></div>
+    <div class="field"><label>کارفرما</label><select id="ed_fEmployer"><option value="">—</option>${empsOfProj.map(e => `<option${e===item.employer?' selected':''}>${e}</option>`).join('')}</select></div>
+    <div class="field"><label>مبدأ</label><input id="ed_fFrom" value="${(item.from||'').replace(/"/g,'&quot;')}"></div>
+    <div class="field"><label>مقصد</label><input id="ed_fTo" value="${(item.to||'').replace(/"/g,'&quot;')}"></div>
+    <div class="field"><label>توضیحات</label><input id="ed_fDesc" value="${(item.desc||'').replace(/"/g,'&quot;')}"></div>
+    <p id="edErr" class="err-msg"></p>
+    <div class="edit-btns"><button class="btn-success" onclick="saveEditFinance(${id})">💾 ذخیره</button><button class="btn-cancel" onclick="closeEditModal()">انصراف</button></div>`;
+  openEditModal(html);
+  attachDateFormatter(document.getElementById('ed_fDate'));
+  attachAmountFormatter(document.getElementById('ed_fAmount'), false);
+}
+function onEditProjectChange() {
+  const proj = document.getElementById('ed_fProject').value;
+  const emps = getEmployersOfProject(proj);
+  const sel = document.getElementById('ed_fEmployer'); const curVal = sel.value;
+  sel.innerHTML = '<option value="">—</option>' + emps.map(e => `<option>${e}</option>`).join('');
+  if (emps.includes(curVal)) sel.value = curVal;
+}
+function saveEditFinance(id) {
+  const errEl = document.getElementById('edErr'); hideErr(errEl);
+  const amount = readNum(ed_fAmount); const dateParsed = parseDate(ed_fDate.value);
+  if (!amount || amount <= 0) return showErr(errEl, '❌ مبلغ');
+  if (!dateParsed) return showErr(errEl, '❌ تاریخ');
+  HISTORY.push();
+  DB.update('finance', id, { type: ed_fType.value, amount, date: dateParsed, project: ed_fProject.value, employer: ed_fEmployer.value, from: ed_fFrom.value.trim(), to: ed_fTo.value.trim(), desc: ed_fDesc.value.trim() });
+  closeEditModal(); refreshDropdowns(); renderFinance(); updateSummaries();
+  showToast('✓ ذخیره شد');
+}
+function openEditModal(html) { document.getElementById('editBox').innerHTML = html; document.getElementById('editBg').classList.remove('hidden'); }
+function closeEditModal() { document.getElementById('editBg').classList.add('hidden'); document.getElementById('editBox').innerHTML = ''; }
+document.getElementById('editBg').addEventListener('click', e => { if (e.target.id === 'editBg') closeEditModal(); });
+
+// ===================================================================
+// ============ حضور ===================================================================
+// ===================================================================
+function addAttendance() {
+  const errEl = document.getElementById('aErr'); hideErr(errEl);
+  const emp = aEmployee.value, project = aProject.value;
+  const dateParsed = parseDate(aDate.value);
+  const days = readNum(aDays) || 1;
+  if (!emp) return showErr(errEl, '❌ کارمند');
+  if (!dateParsed) return showErr(errEl, '❌ تاریخ');
+  if (!project) return showErr(errEl, '❌ پروژه');
+  HISTORY.push();
+  const newId = Date.now();
+  DB.add('attendance', { id: newId, employee: emp, date: dateParsed, project, days });
+  setLastUsedDate(dateParsed);
+  aDate.value = enToFa(dateParsed); aDays.value = '۱';
+  refreshDropdowns(); renderAttendance();
+  showToast('✓ ثبت شد');
+  setTimeout(() => {
+    const row = document.querySelector(`#attTable tr[data-id="${newId}"]`);
+    if (row) { row.classList.add('flash-row'); row.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }, 80);
+}
+function deleteAttendance(id) {
+  showConfirm('حذف', 'این رکورد حذف شود؟', () => {
+    HISTORY.push(); DB.removeById('attendance', id); renderAttendance();
+    showToast('🗑️ حذف شد', 'warn');
+  });
+}
+function openEditAttendance(id) {
+  const item = DB.get('attendance').find(x => x.id === id); if (!item) return;
+  const emps = DB.get('employees'), projs = DB.get('projects');
+  const html = `<h3>✏️ ویرایش</h3>
+    <div class="field"><label>کارمند</label><select id="ed_aEmployee">${emps.map(e => `<option${e===item.employee?' selected':''}>${e}</option>`).join('')}</select></div>
+    <div class="field"><label>تاریخ</label><input id="ed_aDate" class="date-input" type="text" maxlength="10" value="${enToFa(item.date)}"></div>
+    <div class="field"><label>پروژه</label><select id="ed_aProject">${projs.map(p => `<option${p===item.project?' selected':''}>${p}</option>`).join('')}</select></div>
+    <div class="field"><label>روز</label><input id="ed_aDays" class="amount-input" type="text" value="${enToFa(String(item.days))}"></div>
+    <p id="edErr" class="err-msg"></p>
+    <div class="edit-btns"><button class="btn-success" onclick="saveEditAttendance(${id})">💾 ذخیره</button><button class="btn-cancel" onclick="closeEditModal()">انصراف</button></div>`;
+  openEditModal(html);
+  attachDateFormatter(document.getElementById('ed_aDate'));
+  attachAmountFormatter(document.getElementById('ed_aDays'), true);
+}
+function saveEditAttendance(id) {
+  const errEl = document.getElementById('edErr'); hideErr(errEl);
+  const dateParsed = parseDate(ed_aDate.value);
+  if (!dateParsed) return showErr(errEl, '❌ تاریخ');
+  HISTORY.push();
+  DB.update('attendance', id, { employee: ed_aEmployee.value, date: dateParsed, project: ed_aProject.value, days: readNum(ed_aDays) || 1 });
+  closeEditModal(); refreshDropdowns(); renderAttendance();
+  showToast('✓ ذخیره شد');
+}
+function filteredAttendance() {
+  let arr = DB.get('attendance');
+  const e = filterEmp.value, p = filterProjAtt.value;
+  const from = parseDate(filterFromAtt.value), to = parseDate(filterToAtt.value);
+  return arr.filter(x => {
+    const d = normalizeDate(x.date);
+    return (!e || x.employee === e) && (!p || x.project === p) && (!from || d >= from) && (!to || d <= to);
+  });
+}
+function renderAttendance() {
+  const arr = filteredAttendance().slice().reverse();
+  const ac = document.getElementById('attCount'); if (ac) ac.textContent = arr.length;
+  const tbody = document.querySelector('#attTable tbody'); if (!tbody) return;
+  tbody.innerHTML = arr.length ? '' : '<tr><td colspan="6" class="empty">رکوردی نیست</td></tr>';
+  arr.forEach((x, i) => {
+    tbody.innerHTML += `<tr data-id="${x.id}">
+      <td>${arr.length - i}</td><td>${x.employee}</td><td>${normalizeDate(x.date)}</td><td>${x.project}</td><td>${x.days}</td>
+      <td style="white-space:nowrap"><button class="btn-edit" onclick="openEditAttendance(${x.id})">✏️</button><button class="btn-danger" onclick="deleteAttendance(${x.id})">🗑️</button></td>
+    </tr>`;
+  });
+  const sums = {};
+  DB.get('attendance').forEach(x => sums[x.employee] = (sums[x.employee]||0) + x.days);
+  const st = document.querySelector('#employeeSummary tbody');
+  if (st) {
+    const entries = Object.entries(sums);
+    st.innerHTML = entries.length ? '' : '<tr><td colspan="4" class="empty">داده‌ای نیست</td></tr>';
+    entries.forEach(([n,t]) => {
+      const setting = getEmpSetting(n);
+      const salary = setting.salary || 0;
+      const type = setting.salaryType || 'daily';
+      const total = type === 'daily' ? salary * t : salary;
+      const salaryLabel = type === 'daily' ? salary.toLocaleString() + '/روز' : salary.toLocaleString() + '/ماه';
+      st.innerHTML += `<tr><td>${n}</td><td><b>${t}</b></td><td>${salary ? salaryLabel : '-'}</td><td>${salary ? Number(total).toLocaleString() : '-'}</td></tr>`;
+    });
+  }
+  updateFilterBadges();
+}
+
+// ===================================================================
+// ============ حقوق ===================================================================
+// ===================================================================
+function addSalary() {
+  const errEl = document.getElementById('sErr'); hideErr(errEl);
+  const type = sType.value, employee = sEmployee.value;
+  const amount = readNum(sAmount); const dateParsed = parseDate(sDate.value);
+  const period = sPeriod.value; const desc = sDesc.value.trim(); const account = sAccount.value.trim();
+  if (!employee) return showErr(errEl, '❌ کارمند را انتخاب کنید');
+  if (!amount || amount <= 0) return showErr(errEl, '❌ مبلغ نامعتبر');
+  if (!dateParsed) return showErr(errEl, '❌ تاریخ نامعتبر');
+  HISTORY.push();
+  const newId = Date.now();
+  DB.add('salary', { id: newId, type, employee, amount, date: dateParsed, period, desc, account });
+  setLastUsedDate(dateParsed);
+  sAmount.value = ''; sDesc.value = ''; sAccount.value = '';
+  sDate.value = enToFa(dateParsed);
+  renderSalary();
+  showToast('✓ حقوق ثبت شد');
+  const btn = document.getElementById('btnAddSalary');
+  btn.classList.add('saved-btn'); btn.textContent = '✓';
+  setTimeout(() => { btn.classList.remove('saved-btn'); btn.textContent = '💼 ثبت حقوق'; }, 800);
+  setTimeout(() => {
+    const row = document.querySelector(`#salaryTable tr[data-id="${newId}"]`);
+    if (row) { row.classList.add('flash-row'); row.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }, 80);
+}
+function deleteSalary(id) {
+  showConfirm('حذف', 'این پرداخت حقوق حذف شود؟', () => {
+    HISTORY.push(); DB.removeById('salary', id); renderSalary();
+    showToast('🗑️ حذف شد', 'warn');
+  });
+}
+function filteredSalary() {
+  let arr = DB.get('salary');
+  const e = filterSalEmp.value, t = filterSalType.value;
+  const from = parseDate(filterSalFrom.value), to = parseDate(filterSalTo.value);
+  return arr.filter(x => {
+    const d = normalizeDate(x.date);
+    return (!e || x.employee === e) && (!t || x.type === t) && (!from || d >= from) && (!to || d <= to);
+  });
+}
+function renderSalary() {
+  const arr = filteredSalary().slice().reverse();
+  const sc = document.getElementById('salCount'); if (sc) sc.textContent = arr.length;
+  const tbody = document.querySelector('#salaryTable tbody'); if (!tbody) return;
+  tbody.innerHTML = arr.length ? '' : '<tr><td colspan="9" class="empty">پرداختی ثبت نشده</td></tr>';
+  arr.forEach((x, i) => {
+    tbody.innerHTML += `<tr data-id="${x.id}">
+      <td>${arr.length - i}</td>
+      <td><span class="badge ${x.type==='income'?'in':'out'}">${x.type==='income'?'دریافتی':'پرداختی'}</span></td>
+      <td>${x.employee}</td>
+      <td style="font-weight:bold">${Number(x.amount).toLocaleString()}</td>
+      <td><span class="badge salary">${x.period==='daily'?'روزانه':'ماهانه'}</span></td>
+      <td>${normalizeDate(x.date)}</td>
+      <td>${x.desc||'-'}</td>
+      <td>${x.account||'-'}</td>
+      <td style="white-space:nowrap"><button class="btn-edit" onclick="openEditSalary(${x.id})">✏️</button><button class="btn-danger" onclick="deleteSalary(${x.id})">🗑️</button></td>
+    </tr>`;
+  });
+  const all = DB.get('salary');
+  const allOt = DB.get('overtime');
+  const paid = all.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+  const rec = all.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+  const otTotal = allOt.reduce((s,x)=>s+x.total,0);
+  const grand = paid + otTotal;
+  document.getElementById('salTotalPaid').textContent = paid.toLocaleString();
+  document.getElementById('salTotalReceived').textContent = rec.toLocaleString();
+  document.getElementById('salTotalOvertime').textContent = otTotal.toLocaleString();
+  document.getElementById('salGrandTotal').textContent = grand.toLocaleString();
+
+  // خلاصه هر کارمند با محاسبه بر اساس روزهای کاری + تفریق پرداختی
+  renderSalaryByEmployee();
+}
+
+// ===================================================================
+// ============ محاسبه حقوق هر کارمند (جدید) ===================================================================
+// ===================================================================
+function renderSalaryByEmployee() {
+  const container = document.getElementById('salaryByEmployee'); if (!container) return;
+  const allSalary = DB.get('salary');
+  const allOt = DB.get('overtime');
+  const allAtt = DB.get('attendance');
+  const emps = DB.get('employees');
+  const empSet = new Set([
+    ...emps,
+    ...allSalary.map(x => x.employee).filter(Boolean),
+    ...allOt.map(x => x.employee).filter(Boolean),
+    ...allAtt.map(x => x.employee).filter(Boolean)
+  ]);
+
+  if (!empSet.size) {
+    container.innerHTML = '<p class="empty">هنوز کارمندی ثبت نشده</p>';
+    return;
+  }
+
+  let html = '';
+  [...empSet].sort().forEach(emp => {
+    const setting = getEmpSetting(emp);
+    const salaryType = setting.salaryType || 'daily';
+    const salaryAmt = setting.salary || 0;
+    const otRate = setting.overtimeRate || 0;
+
+    // روزهای کاری کارمند
+    const empAtt = allAtt.filter(x => x.employee === emp);
+    const totalDays = empAtt.reduce((s,x)=>s+x.days,0);
+
+    // حقوق محاسبه‌شده بر اساس روزها
+    let calculatedBaseSalary = 0;
+    if (salaryAmt > 0) {
+      if (salaryType === 'daily') {
+        calculatedBaseSalary = salaryAmt * totalDays;
+      } else {
+        // ماهانه: بر اساس تعداد ماه‌های منحصر به فرد روزهای ثبت‌شده
+        const months = new Set(empAtt.map(x => normalizeDate(x.date).slice(0,7)).filter(Boolean));
+        calculatedBaseSalary = salaryAmt * months.size;
+      }
+    }
+
+    // اضافه‌کاری
+    const empOt = allOt.filter(x => x.employee === emp);
+    const otHours = empOt.reduce((s,x)=>s+x.hours,0);
+    const otTotal = empOt.reduce((s,x)=>s+x.total,0);
+
+    // جمع کل حقوق محاسبه‌شده (پایه + اضافه‌کار)
+    const calculatedTotal = calculatedBaseSalary + otTotal;
+
+    // پرداختی‌های واقعی
+    const empSalary = allSalary.filter(x => x.employee === emp);
+    const paid = empSalary.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+    const received = empSalary.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+
+    // مانده = حقوق محاسبه‌شده - پرداختی واقعی
+    // مثبت = بدهکار به کارمند (باید پرداخت شود)
+    // منفی = اضافه پرداخت شده (کارمند بدهکار)
+    const diff = calculatedTotal - paid;
+
+    // وضعیت
+    let statusClass, statusText, statusEmoji;
+    if (Math.abs(diff) < 1) {
+      statusClass = 'settled'; statusText = 'تسویه شده'; statusEmoji = '✅';
+    } else if (diff > 0) {
+      statusClass = 'debt'; statusText = 'بدهکار به کارمند'; statusEmoji = '⚠️';
+    } else {
+      statusClass = 'credit'; statusText = 'اضافه‌پرداخت (کارمند بدهکار)'; statusEmoji = '🔵';
+    }
+
+    const salaryLabel = salaryType === 'monthly' ? 'ماهانه' : 'روزانه';
+    const monthsCount = salaryType === 'monthly' ? new Set(empAtt.map(x => normalizeDate(x.date).slice(0,7)).filter(Boolean)).size : null;
+
+    html += `<div class="salary-card ${statusClass}">
+      <div class="salary-card-header">
+        <h4>👤 ${emp}</h4>
+        <span class="salary-type">حقوق ${salaryLabel}: ${salaryAmt ? salaryAmt.toLocaleString() : 'تعیین نشده'}</span>
+      </div>
+
+      ${calculatedBaseSalary > 0 ? `
+        <div class="salary-line">
+          <span class="label">💰 حقوق پایه</span>
+          <span class="value blue">${calculatedBaseSalary.toLocaleString()}</span>
+        </div>
+        <div class="salary-line sub">
+          <span>${salaryType === 'daily' ? `${totalDays} روز × ${salaryAmt.toLocaleString()}` : `${monthsCount} ماه × ${salaryAmt.toLocaleString()}`}</span>
+          <span></span>
+        </div>
+      ` : `
+        <div class="salary-line">
+          <span class="label">💰 حقوق پایه</span>
+          <span class="value" style="color:var(--text-light)">تعیین نشده در مدیریت</span>
+        </div>
+      `}
+
+      ${otTotal > 0 ? `
+        <div class="salary-line">
+          <span class="label">⏰ اضافه‌کاری</span>
+          <span class="value orange">${otTotal.toLocaleString()}</span>
+        </div>
+        <div class="salary-line sub">
+          <span>${otHours} ساعت × ${otRate.toLocaleString()}</span>
+          <span></span>
+        </div>
+      ` : ''}
+
+      <div class="salary-line total">
+        <span>📊 جمع کل حقوق محاسبه‌شده</span>
+        <span class="value blue">${calculatedTotal.toLocaleString()}</span>
+      </div>
+
+      <div class="salary-line">
+        <span class="label">💸 پرداختی واقعی</span>
+        <span class="value red">${paid.toLocaleString()}</span>
+      </div>
+
+      ${received > 0 ? `
+        <div class="salary-line">
+          <span class="label">💵 دریافتی</span>
+          <span class="value green">${received.toLocaleString()}</span>
+        </div>
+      ` : ''}
+
+      <div class="salary-line result">
+        <span>${statusEmoji} ${diff > 0 ? 'مانده بدهی (به کارمند)' : diff < 0 ? 'مانده اضافه‌پرداخت' : 'مانده'}</span>
+        <span class="value ${diff > 0 ? 'red' : diff < 0 ? 'green' : 'blue'}">
+          ${diff === 0 ? '۰' : (diff > 0 ? '+' : '') + diff.toLocaleString()} تومان
+        </span>
+      </div>
+
+      <div><span class="salary-status ${statusClass}">${statusEmoji} ${statusText}</span></div>
+
+      <div class="salary-card-actions">
+        <button class="btn-salary" style="flex:1;padding:6px;font-size:11px" onclick="quickPaySalary('${emp.replace(/'/g,"\\'")}', ${diff > 0 ? diff : 0})">💼 پرداخت${diff > 0 ? ' مانده' : ''}</button>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+// پرداخت سریع از کارت کارمند
+function quickPaySalary(empName, amount) {
+  sEmployee.value = empName;
+  sType.value = 'expense';
+  if (amount > 0) sAmount.value = enToFa(amount.toLocaleString('en-US'));
+  // اسکرول به فرم
+  document.querySelector('#tab-salary .card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast('💼 فرم برای ' + empName + ' پر شد' + (amount > 0 ? ' — مبلغ: ' + amount.toLocaleString() : ''));
+}
+
+function openEditSalary(id) {
+  const item = DB.get('salary').find(x => x.id === id); if (!item) return;
+  const emps = DB.get('employees');
+  const html = `<h3>✏️ ویرایش</h3>
+    <div class="field"><label>نوع</label><select id="ed_sType"><option value="expense"${item.type==='expense'?' selected':''}>پرداختی</option><option value="income"${item.type==='income'?' selected':''}>دریافتی</option></select></div>
+    <div class="field"><label>کارمند</label><select id="ed_sEmployee">${emps.map(e => `<option${e===item.employee?' selected':''}>${e}</option>`).join('')}</select></div>
+    <div class="field"><label>مبلغ</label><input id="ed_sAmount" class="amount-input" type="text" value="${enToFa(Number(item.amount).toLocaleString('en-US'))}"></div>
+    <div class="field"><label>تاریخ</label><input id="ed_sDate" class="date-input" type="text" maxlength="10" value="${enToFa(item.date)}"></div>
+    <div class="field"><label>دوره</label><select id="ed_sPeriod"><option value="daily"${item.period==='daily'?' selected':''}>روزانه</option><option value="monthly"${item.period==='monthly'?' selected':''}>ماهانه</option></select></div>
+    <div class="field"><label>توضیحات</label><input id="ed_sDesc" value="${(item.desc||'').replace(/"/g,'&quot;')}"></div>
+    <div class="field"><label>حساب</label><input id="ed_sAccount" value="${(item.account||'').replace(/"/g,'&quot;')}"></div>
+    <p id="edErr" class="err-msg"></p>
+    <div class="edit-btns"><button class="btn-success" onclick="saveEditSalary(${id})">💾 ذخیره</button><button class="btn-cancel" onclick="closeEditModal()">انصراف</button></div>`;
+  openEditModal(html);
+  attachDateFormatter(document.getElementById('ed_sDate'));
+  attachAmountFormatter(document.getElementById('ed_sAmount'), false);
+}
+function saveEditSalary(id) {
+  const errEl = document.getElementById('edErr'); hideErr(errEl);
+  const amount = readNum(ed_sAmount); const dateParsed = parseDate(ed_sDate.value);
+  if (!amount || amount <= 0) return showErr(errEl, '❌ مبلغ');
+  if (!dateParsed) return showErr(errEl, '❌ تاریخ');
+  HISTORY.push();
+  DB.update('salary', id, { type: ed_sType.value, employee: ed_sEmployee.value, amount, date: dateParsed, period: ed_sPeriod.value, desc: ed_sDesc.value.trim(), account: ed_sAccount.value.trim() });
+  closeEditModal(); renderSalary();
+  showToast('✓ ذخیره شد');
+}
+
+// ===================================================================
+// ============ اضافه‌کاری ===================================================================
+// ===================================================================
+function addOvertime() {
+  const errEl = document.getElementById('oErr'); hideErr(errEl);
+  const employee = oEmployee.value;
+  const dateParsed = parseDate(oDate.value);
+  const hours = readNum(oHours); const rate = readNum(oRate);
+  const project = oProject.value; const desc = oDesc.value.trim();
+  if (!employee) return showErr(errEl, '❌ کارمند را انتخاب کنید');
+  if (!dateParsed) return showErr(errEl, '❌ تاریخ نامعتبر');
+  if (!hours || hours <= 0) return showErr(errEl, '❌ ساعت نامعتبر');
+  if (!rate || rate <= 0) return showErr(errEl, '❌ نرخ ساعتی تنظیم نشده — به تب مدیریت برو');
+  const total = Math.round(hours * rate);
+  HISTORY.push();
+  const newId = Date.now();
+  DB.add('overtime', { id: newId, employee, date: dateParsed, hours, rate, total, project, desc });
+  setLastUsedDate(dateParsed);
+  oHours.value = ''; oDesc.value = ''; oTotal.value = '';
+  oDate.value = enToFa(dateParsed);
+  renderOvertime();
+  showToast('✓ اضافه‌کاری ثبت شد');
+  const btn = document.getElementById('btnAddOvertime');
+  btn.classList.add('saved-btn'); btn.textContent = '✓';
+  setTimeout(() => { btn.classList.remove('saved-btn'); btn.textContent = '⏰ ثبت اضافه‌کاری'; }, 800);
+  setTimeout(() => {
+    const row = document.querySelector(`#overtimeTable tr[data-id="${newId}"]`);
+    if (row) { row.classList.add('flash-row'); row.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }, 80);
+}
+function deleteOvertime(id) {
+  showConfirm('حذف', 'این اضافه‌کاری حذف شود؟', () => {
+    HISTORY.push(); DB.removeById('overtime', id); renderOvertime();
+    showToast('🗑️ حذف شد', 'warn');
+  });
+}
+function filteredOvertime() {
+  let arr = DB.get('overtime');
+  const e = filterOtEmp.value, p = filterOtProject.value;
+  const from = parseDate(filterOtFrom.value), to = parseDate(filterOtTo.value);
+  return arr.filter(x => {
+    const d = normalizeDate(x.date);
+    return (!e || x.employee === e) && (!p || x.project === p) && (!from || d >= from) && (!to || d <= to);
+  });
+}
+function renderOvertime() {
+  const arr = filteredOvertime().slice().reverse();
+  const oc = document.getElementById('otCount'); if (oc) oc.textContent = arr.length;
+  const tbody = document.querySelector('#overtimeTable tbody'); if (!tbody) return;
+  tbody.innerHTML = arr.length ? '' : '<tr><td colspan="9" class="empty">اضافه‌کاری ثبت نشده</td></tr>';
+  arr.forEach((x, i) => {
+    tbody.innerHTML += `<tr data-id="${x.id}">
+      <td>${arr.length - i}</td>
+      <td>${x.employee}</td>
+      <td>${normalizeDate(x.date)}</td>
+      <td><span class="badge overtime">${x.hours} ساعت</span></td>
+      <td>${Number(x.rate).toLocaleString()}</td>
+      <td style="font-weight:bold;color:var(--overtime)">${Number(x.total).toLocaleString()}</td>
+      <td>${x.project||'-'}</td>
+      <td>${x.desc||'-'}</td>
+      <td style="white-space:nowrap"><button class="btn-edit" onclick="openEditOvertime(${x.id})">✏️</button><button class="btn-danger" onclick="deleteOvertime(${x.id})">🗑️</button></td>
+    </tr>`;
+  });
+  const sums = {};
+  DB.get('overtime').forEach(x => {
+    if (!sums[x.employee]) sums[x.employee] = { hours: 0, total: 0, rate: x.rate };
+    sums[x.employee].hours += x.hours; sums[x.employee].total += x.total;
+  });
+  const st = document.querySelector('#overtimeSummary tbody');
+  if (st) {
+    const entries = Object.entries(sums);
+    st.innerHTML = entries.length ? '' : '<tr><td colspan="4" class="empty">داده‌ای نیست</td></tr>';
+    entries.forEach(([n, s]) => {
+      st.innerHTML += `<tr><td>${n}</td><td><b>${s.hours}</b> ساعت</td><td>${Number(s.rate).toLocaleString()}</td><td style="font-weight:bold">${Number(s.total).toLocaleString()}</td></tr>`;
+    });
+  }
+}
+function openEditOvertime(id) {
+  const item = DB.get('overtime').find(x => x.id === id); if (!item) return;
+  const emps = DB.get('employees'), projs = DB.get('projects');
+  const html = `<h3>✏️ ویرایش اضافه‌کاری</h3>
+    <div class="field"><label>کارمند</label><select id="ed_oEmployee">${emps.map(e => `<option${e===item.employee?' selected':''}>${e}</option>`).join('')}</select></div>
+    <div class="field"><label>تاریخ</label><input id="ed_oDate" class="date-input" type="text" maxlength="10" value="${enToFa(item.date)}"></div>
+    <div class="field"><label>ساعت</label><input id="ed_oHours" class="amount-input" type="text" value="${enToFa(String(item.hours))}"></div>
+    <div class="field"><label>نرخ ساعتی</label><input id="ed_oRate" class="amount-input" type="text" value="${enToFa(Number(item.rate).toLocaleString('en-US'))}"></div>
+    <div class="field"><label>پروژه</label><select id="ed_oProject"><option value="">—</option>${projs.map(p => `<option${p===item.project?' selected':''}>${p}</option>`).join('')}</select></div>
+    <div class="field"><label>توضیحات</label><input id="ed_oDesc" value="${(item.desc||'').replace(/"/g,'&quot;')}"></div>
+    <p id="edErr" class="err-msg"></p>
+    <div class="edit-btns"><button class="btn-success" onclick="saveEditOvertime(${id})">💾 ذخیره</button><button class="btn-cancel" onclick="closeEditModal()">انصراف</button></div>`;
+  openEditModal(html);
+  attachDateFormatter(document.getElementById('ed_oDate'));
+  attachAmountFormatter(document.getElementById('ed_oHours'), true);
+  attachAmountFormatter(document.getElementById('ed_oRate'), false);
+}
+function saveEditOvertime(id) {
+  const errEl = document.getElementById('edErr'); hideErr(errEl);
+  const dateParsed = parseDate(ed_oDate.value);
+  const hours = readNum(ed_oHours); const rate = readNum(ed_oRate);
+  if (!dateParsed) return showErr(errEl, '❌ تاریخ');
+  if (!hours || hours <= 0) return showErr(errEl, '❌ ساعت');
+  if (!rate || rate <= 0) return showErr(errEl, '❌ نرخ');
+  HISTORY.push();
+  DB.update('overtime', id, {
+    employee: ed_oEmployee.value, date: dateParsed, hours, rate,
+    total: Math.round(hours * rate), project: ed_oProject.value, desc: ed_oDesc.value.trim()
+  });
+  closeEditModal(); renderOvertime();
+  showToast('✓ ذخیره شد');
+}
+
+// ===================================================================
+// ============ مدیریت ===================================================================
+// ===================================================================
+function addEmployee() {
+  const v = newEmp.value.trim(); if (!v) return;
+  const arr = DB.get('employees');
+  if (!arr.includes(v)) {
+    HISTORY.push();
+    arr.push(v); DB.set('employees', arr);
+    const s = getEmpSettings();
+    if (!s[v]) s[v] = { salaryType: 'daily', salary: 0, overtimeRate: 0 };
+    setEmpSettings(s); autoBackup();
+  }
+  newEmp.value = ''; renderManage(); refreshDropdowns();
+  showToast('✓ اضافه شد');
+}
+function delEmployee(name) {
+  showConfirm('حذف', 'کارمند "' + name + '" حذف شود؟\n(تنظیمات حقوق هم حذف می‌شود)', () => {
+    HISTORY.push();
+    DB.set('employees', DB.get('employees').filter(x => x !== name));
+    removeEmpSetting(name);
+    renderManage(); refreshDropdowns();
+  });
+}
+function addProject() {
+  const v = newProj.value.trim(); if (!v) return;
+  const arr = DB.get('projects');
+  if (!arr.includes(v)) { HISTORY.push(); arr.push(v); DB.set('projects', arr); autoBackup(); }
+  newProj.value = ''; renderManage(); refreshDropdowns(); showToast('✓ اضافه شد');
+}
+function delProject(name) {
+  showConfirm('حذف', 'پروژه "' + name + '" حذف شود؟', () => {
+    HISTORY.push(); DB.set('projects', DB.get('projects').filter(x => x !== name));
+    removeProjectEmployers(name); renderManage(); refreshDropdowns();
+  });
+}
+function renderManage() {
+  const emps = DB.get('employees'), projs = DB.get('projects');
+  if (!emps.length) empList.innerHTML = '<div class="empty">کارمندی نیست</div>';
+  else {
+    empList.innerHTML = emps.map(e => {
+      const s = getEmpSetting(e);
+      return `<div class="emp-setting-row" data-emp="${e.replace(/"/g,'&quot;')}">
+        <span class="emp-name">👤 ${e}</span>
+        <div><span class="small-label">نوع حقوق</span>
+          <select class="emp-salary-type" onchange="saveEmpSettingFromUI('${e.replace(/'/g,"\\'")}')" style="padding:6px;font-size:12px">
+            <option value="daily"${s.salaryType==='daily'?' selected':''}>روزانه</option>
+            <option value="monthly"${s.salaryType==='monthly'?' selected':''}>ماهانه</option>
+          </select>
+        </div>
+        <div><span class="small-label">مبلغ حقوق</span>
+          <input class="emp-salary amount-input" type="text" value="${s.salary ? enToFa(Number(s.salary).toLocaleString('en-US')) : ''}" placeholder="0" onchange="saveEmpSettingFromUI('${e.replace(/'/g,"\\'")}')">
+        </div>
+        <div><span class="small-label">نرخ ساعتی اضافه‌کاری</span>
+          <input class="emp-otrate amount-input" type="text" value="${s.overtimeRate ? enToFa(Number(s.overtimeRate).toLocaleString('en-US')) : ''}" placeholder="0" onchange="saveEmpSettingFromUI('${e.replace(/'/g,"\\'")}')">
+        </div>
+        <button class="btn-danger" onclick="delEmployee('${e.replace(/'/g,"\\'")}')">حذف</button>
+      </div>`;
+    }).join('');
+    empList.querySelectorAll('.emp-salary, .emp-otrate').forEach(el => attachAmountFormatter(el, false));
+  }
+
+  if (!projs.length) projList.innerHTML = '<div class="empty">پروژه‌ای نیست</div>';
+  else {
+    projList.innerHTML = projs.map(p => {
+      const pEmps = getEmployersOfProject(p);
+      const empHtml = pEmps.length ? pEmps.map(e => `<span class="badge emp" style="margin:2px;display:inline-flex;align-items:center;gap:4px">${e} <span style="cursor:pointer;font-weight:bold" onclick="removeEmployerFromManage('${p.replace(/'/g,"\\'")}','${e.replace(/'/g,"\\'")}')">×</span></span>`).join('') : '<span style="color:var(--text-light);font-size:12px">بدون کارفرما</span>';
+      return `<div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--surface-2)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:var(--primary)">📁 ${p}</b><button class="btn-danger" onclick="delProject('${p.replace(/'/g,"\\'")}')">حذف</button></div>
+        <div style="margin-bottom:6px">${empHtml}</div>
+        <div style="display:flex;gap:6px"><input id="newEmpFor_${p.replace(/[^a-zA-Z0-9]/g,'_')}" placeholder="کارفرمای جدید" style="flex:1;padding:6px;font-size:12px"><button class="btn-primary" style="padding:6px 10px;font-size:12px" onclick="addEmployerFromManage('${p.replace(/'/g,"\\'")}')">+</button></div>
+      </div>`;
+    }).join('');
+  }
+}
+function saveEmpSettingFromUI(empName) {
+  const row = document.querySelector(`.emp-setting-row[data-emp="${empName.replace(/"/g,'\\"')}"]`);
+  if (!row) return;
+  const type = row.querySelector('.emp-salary-type').value;
+  const salary = readNum(row.querySelector('.emp-salary'));
+  const overtimeRate = readNum(row.querySelector('.emp-otrate'));
+  saveEmpSetting(empName, { salaryType: type, salary, overtimeRate });
+  showToast('✓ تنظیمات ' + empName + ' ذخیره شد');
+}
+function addEmployerFromManage(proj) {
+  const inputId = 'newEmpFor_' + proj.replace(/[^a-zA-Z0-9]/g,'_');
+  const inp = document.getElementById(inputId); if (!inp) return;
+  const v = inp.value.trim(); if (!v) return;
+  addEmployerToProject(proj, v); inp.value = ''; renderManage(); refreshDropdowns();
+}
+function removeEmployerFromManage(proj, emp) {
+  showConfirm('حذف', 'کارفرمای "' + emp + '" حذف شود؟', () => { removeEmployerFromProject(proj, emp); renderManage(); refreshDropdowns(); });
+}
+
+function renderStorageInfo() {
+  const infoEl = document.getElementById('storageInfo'); if (!infoEl) return;
+  const keys = ['finance','attendance','salary','overtime','employees','projects','employers','emp_settings','pass','theme'];
+  let total = 0; const rows = [];
+  keys.forEach(k => {
+    const raw = localStorage.getItem('hesabyar_' + k);
+    if (raw) {
+      const size = new Blob([raw]).size; total += size;
+      let count = '';
+      if (['finance','attendance','salary','overtime','employees','projects'].includes(k)) count = JSON.parse(raw || '[]').length + ' رکورد';
+      else if (k === 'employers' || k === 'emp_settings') count = Object.keys(JSON.parse(raw || '{}')).length + ' مورد';
+      else if (k === 'theme') count = 'تنظیمات';
+      else count = 'دارد';
+      rows.push({ k, size, count });
+    }
+  });
+  const fmt = (b) => b < 1024 ? b + ' B' : b < 1024*1024 ? (b/1024).toFixed(1) + ' KB' : (b/1024/1024).toFixed(2) + ' MB';
+  const names = { finance:'💰 مالی', attendance:'👷 حضور', salary:'💼 حقوق', overtime:'⏰ اضافه‌کاری', employees:'👥 کارمندان', projects:'📁 پروژه‌ها', employers:'👤 کارفرماها', emp_settings:'⚙️ تنظیمات حقوق', pass:'🔒 رمز', theme:'🎨 تم' };
+  let html = `<table style="font-size:12px"><tr><th>بخش</th><th>تعداد</th><th>حجم</th></tr>`;
+  rows.forEach(r => html += `<tr><td>${names[r.k]}</td><td>${r.count}</td><td>${fmt(r.size)}</td></tr>`);
+  html += `<tr style="background:var(--warn-bg);font-weight:bold"><td>جمع</td><td>-</td><td>${fmt(total)}</td></tr></table>`;
+  const autobaks = getAutoBackups();
+  html += `<h4 style="margin:14px 0 8px;color:var(--primary);font-size:14px">🔄 پشتیبان‌های خودکار (${autobaks.length}/${AUTOBACKUP_MAX})</h4>`;
+  if (autobaks.length) {
+    html += '<table style="font-size:12px"><tr><th>#</th><th>تاریخ</th><th>تعداد</th><th>بازیابی</th></tr>';
+    autobaks.slice().reverse().forEach((b, idx) => {
+      const realIdx = autobaks.length - 1 - idx;
+      const total = (b.finance?.length||0) + (b.attendance?.length||0) + (b.salary?.length||0) + (b.overtime?.length||0);
+      html += `<tr><td>${idx+1}</td><td>${b.date||'-'}</td><td>${total}</td><td><button class="btn-primary" style="padding:4px 8px;font-size:11px" onclick="restoreAutoBackup(${realIdx})">بازیابی</button></td></tr>`;
+    });
+    html += '</table>';
+  } else html += '<p class="empty" style="padding:10px">هنوز پشتیبان خودکاری نیست</p>';
+  infoEl.innerHTML = html;
+}
+
+// ===================================================================
+// ============ گزارش ===================================================================
+// ===================================================================
+window.chart1 = null;
+function renderReports() {
+  const month = repMonth.value, proj = repProject.value;
+  if (!month) { showToast('ماه را انتخاب کن', 'warn'); return; }
+  const fin = DB.get('finance').filter(x => normalizeDate(x.date).slice(0,7) === month && (!proj || x.project === proj));
+  const sal = DB.get('salary').filter(x => normalizeDate(x.date).slice(0,7) === month);
+  const ot = DB.get('overtime').filter(x => normalizeDate(x.date).slice(0,7) === month && (!proj || x.project === proj));
+  const inc = fin.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+  const exp = fin.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+  const salTotal = sal.reduce((s,x)=>s+x.amount,0);
+  const otTotal = ot.reduce((s,x)=>s+x.total,0);
+  reportContent.classList.remove('hidden');
+  rIncome.textContent = inc.toLocaleString(); rExpense.textContent = exp.toLocaleString(); rBalance.textContent = (inc-exp).toLocaleString();
+  rSalary.textContent = salTotal.toLocaleString(); rOvertime.textContent = otTotal.toLocaleString();
+  const tbody = document.querySelector('#repTable tbody');
+  tbody.innerHTML = fin.length ? '' : '<tr><td colspan="7" class="empty">تراکنشی نیست</td></tr>';
+  fin.forEach(x => {
+    let rc = '-';
+    if (x.receiptImage || x.receiptText) rc = `<span class="receipt-text-icon" onclick="viewReceipt(${x.id})" style="width:30px;height:30px;font-size:14px">📎</span>`;
+    tbody.innerHTML += `<tr><td><span class="badge ${x.type==='income'?'in':'out'}">${x.type==='income'?'دریافتی':'پرداختی'}</span></td><td>${Number(x.amount).toLocaleString()}</td><td>${normalizeDate(x.date)}</td><td>${x.project}</td><td>${x.employer||'-'}</td><td>${rc}</td><td>${x.desc||'-'}</td></tr>`;
+  });
+  if (window.chart1) { try { window.chart1.destroy(); } catch(e){} }
+  const ctx = document.getElementById('chart1').getContext('2d');
+  const isDark = document.body.classList.contains('dark');
+  window.chart1 = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['دریافتی', 'پرداختی', 'حقوق', 'اضافه‌کار'],
+      datasets: [{ data: [inc, exp, salTotal, otTotal], backgroundColor: ['#10b981','#ef4444','#be185d','#c2410c'], borderRadius: 8 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: isDark ? '#cbd5e1' : '#333' } }, y: { ticks: { color: isDark ? '#cbd5e1' : '#333' } } } }
+  });
+}
+function printInvoice() {
+  if (reportContent.classList.contains('hidden')) { showToast('اول گزارش رو نمایش بده', 'warn'); return; }
+  window.print();
+}
+
+// ============ رویدادها ============
+['filterType','filterProject','filterEmployer','filterFrom','filterTo','filterAccount'].forEach(id => {
+  const el = document.getElementById(id); if (el) el.addEventListener('input', renderFinance);
+});
+['filterEmp','filterProjAtt','filterFromAtt','filterToAtt'].forEach(id => {
+  const el = document.getElementById(id); if (el) el.addEventListener('input', renderAttendance);
+});
+['filterSalEmp','filterSalType','filterSalFrom','filterSalTo'].forEach(id => {
+  const el = document.getElementById(id); if (el) el.addEventListener('input', renderSalary);
+});
+['filterOtEmp','filterOtProject','filterOtFrom','filterOtTo'].forEach(id => {
+  const el = document.getElementById(id); if (el) el.addEventListener('input', renderOvertime);
+});
+const lp = document.getElementById('lockPass');
+if (lp) lp.addEventListener('keypress', e => { if (e.key === 'Enter') tryUnlock(); });
+
+document.addEventListener('keydown', e => {
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
+});
+
+// ============ راه‌اندازی ============
+try {
+  buildColorPicker();
+  applyTheme();
+  checkLock();
+  refreshDropdowns();
+  applyDefaultDates();
+  renderFinance();
+  renderAttendance();
+  renderSalary();
+  renderOvertime();
+  updateUndoRedoButtons();
+  onExportChange();
+  renderFolderStatus('none');
+  loadBackupFolder();
+} catch (err) { console.error('Init:', err); }
+// =====================================================
+// PWA: ثبت Service Worker و پشتیبان خودکار
+// =====================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => console.log('[PWA] Service Worker registered'))
+      .catch(err => console.warn('[PWA] SW registration failed:', err));
+  });
+}
+
+// درخواست حافظه ماندگار (مهم!)
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().then(granted => {
+    console.log('[PWA] حافظه ماندگار:', granted ? '✓' : '✗');
+  });
+}
+
+// =====================================================
+// پشتیبان‌گیری خودکار روزانه به Downloads
+// =====================================================
+async function autoBackupToDownloads() {
+  try {
+    const hasData = DB.get('finance').length || DB.get('attendance').length ||
+                    DB.get('salary').length || DB.get('overtime').length;
+    if (!hasData) return;
+
+    const data = {
+      finance: DB.get('finance'),
+      attendance: DB.get('attendance'),
+      salary: DB.get('salary'),
+      overtime: DB.get('overtime'),
+      employees: DB.get('employees'),
+      projects: DB.get('projects'),
+      employers: getEmployersMap(),
+      empSettings: getEmpSettings(),
+      theme: getThemeSettings(),
+      lastDate: getLastUsedDate(),
+      exportedAt: new Date().toISOString(),
+      version: '3.0',
+      auto: true
+    };
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const filename = `hesabyar_auto_${todayJalali().replace(/\//g,'-')}.json`;
+
+    // تلاش برای File System Access API
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: filename,
+          types: [{ description: 'JSON Backup', accept: {'application/json': ['.json']} }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        showToast('🛡️ پشتیبان خودکار ذخیره شد');
+        return true;
+      } catch (e) {
+        if (e.name === 'AbortError') return false;
+      }
+    }
+
+    // Fallback: دانلود معمولی
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      try {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } catch (e) {}
+    }, 1000);
+    showToast('🛡️ پشتیبان خودکار ذخیره شد');
+    return true;
+  } catch (err) {
+    console.error('Auto backup error:', err);
+    return false;
+  }
+}
+
+// بررسی: آیا امروز پشتیبان گرفته شده؟
+function checkAutoBackup() {
+  const lastBackupDate = localStorage.getItem('hesabyar_last_auto_backup');
+  const today = todayJalali();
+  if (lastBackupDate !== today) {
+    setTimeout(() => {
+      autoBackupToDownloads().then(ok => {
+        if (ok) localStorage.setItem('hesabyar_last_auto_backup', today);
+      });
+    }, 5000); // ۵ ثانیه بعد از راه‌اندازی
+  }
+}
+
+// =====================================================
+// بررسی داده‌های خالی و پیشنهاد بازیابی
+// =====================================================
+function checkEmptyAndRestore() {
+  const hasData = DB.get('finance').length || DB.get('attendance').length ||
+                  DB.get('salary').length || DB.get('overtime').length;
+
+  if (hasData) {
+    // داده داریم، علامت بزن
+    localStorage.setItem('hesabyar_has_data', '1');
+    return;
+  }
+
+  // اگه قبلاً داده داشتیم ولی الان خالیه
+  if (localStorage.getItem('hesabyar_has_data') === '1') {
+    setTimeout(() => {
+      showConfirm('🔔 داده‌ها خالی است!',
+        'به نظر می‌رسد داده‌های برنامه پاک شده‌اند.\n\nآیا می‌خواهید از فایل پشتیبان بازیابی کنید؟\n\n(فایل‌های پشتیبان در پوشه Downloads هستند)',
+        () => {
+          document.getElementById('fileInput').click();
+        });
+    }, 1500);
+  }
+}
+
+// =====================================================
+// اجرای خودکار
+// =====================================================
+window.addEventListener('load', () => {
+  checkAutoBackup();
+  checkEmptyAndRestore();
+});
+</script>
+</body>
+</html>
